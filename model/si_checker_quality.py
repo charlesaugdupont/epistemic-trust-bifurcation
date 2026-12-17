@@ -58,19 +58,19 @@ def make(prefix, out, c_show=0.05, J0=1 / 3):
             ax.text(BINS[i] - 0.03 if left else BINS[i] + 0.06, 24, f"{bottom.max():.0f}%", fontsize=5.2, va="top",
                     ha="right" if left else "left", color=fs.INK)
         ax.set_xticks([0, 0.5, 1.0]); ax.set_xticklabels(["0", "0.5", "1"])
-        ax.set_title(f"{NAMES[ref]}\nTPR {m0['tpr']:.2f}, FPR {m0['fpr']:.2f} (J = {Jt:.2f})", fontsize=5.8)
+        ax.set_title(f"{NAMES[ref]}\nTPR {m0['tpr']:.2f}, FPR {m0['fpr']:.2f} ($J$ = {Jt:.2f})", fontsize=5.8)
         if k == 0:
             ax.set_ylabel("% of agents"); fs.panel_label(ax, "A", x=-0.42, y=1.18)
         else:
             ax.tick_params(labelleft=False)
         if k == 0:
-            ax.text(Jt + 0.04, 22, "actual J", fontsize=5.0, va="top", color=fs.INK)
-        ax.set_xlabel("trust in the checker Ĵ", fontsize=6.0)
+            ax.text(Jt + 0.04, 22, "actual $J$", fontsize=5.0, va="top", color=fs.INK)
+        ax.set_xlabel("trust in the checker $\\hat J$", fontsize=6.0)
     h, l = fig.axes[0].get_legend_handles_labels()
     order = [l.index(g[0]) for g in GROUPS]
     fig.legend([h[i] for i in order], [l[i] for i in order], loc="lower center", bbox_to_anchor=(0.5, 0.975), ncol=3,
                fontsize=6.0, frameon=False, columnspacing=1.6)
-    fig.text(0.5, 0.955, f"c/g = {c_show:g}", ha="center", fontsize=6.0, color=fs.INK2)
+    fig.text(0.5, 0.955, f"$c/g$ = {c_show:g}", ha="center", fontsize=6.0, color=fs.INK2)
 
     bot = outer[1].subgridspec(1, 2, wspace=0.42)
     Q = S[S.block == "quality"]
@@ -93,8 +93,8 @@ def make(prefix, out, c_show=0.05, J0=1 / 3):
         ax.annotate(SHORT[ref], xy=(x, y + 0.02), xytext=(x + (0.03 if ref == "R4" else 0.0), y + 0.13), fontsize=5.0,
                     ha="left" if ref == "R4" else "center", va="bottom", color=fs.INK,
                     arrowprops=dict(arrowstyle="-", lw=0.5, color=fs.INK2, shrinkA=0, shrinkB=0))
-    ax.set_xlim(0.1, 0.8); ax.set_ylim(0, 1); ax.set_xlabel("checker quality J = TPR − FPR")
-    ax.set_ylabel("share not checking"); ax.set_title(f"c/g = {c_show:g}", fontsize=6.2)
+    ax.set_xlim(0.1, 0.8); ax.set_ylim(0, 1); ax.set_xlabel("checker quality $J$ = TPR − FPR")
+    ax.set_ylabel("share not checking"); ax.set_title(f"$c/g$ = {c_show:g}", fontsize=6.2)
     ax.legend(fontsize=5.3, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=1, frameon=False)
     # C: split of trust
     costs = sorted(Q.cost.unique()); cols = fs.blues(len(costs))
@@ -103,10 +103,10 @@ def make(prefix, out, c_show=0.05, J0=1 / 3):
         g = fs.agg_ci(Q[np.isclose(Q.cost, c)].assign(dip=lambda x: x.dip4 / 4), "J", "dip")
         ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=col, alpha=0.2, lw=0)
         ax.plot(g.index, g["mean"], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.8, mec="white", mew=0.3,
-                label=f"c/g = {c:g}")
+                label=f"$c/g$ = {c:g}")
     ax.axvline(J0, color=fs.INK2, lw=0.6, ls=":")
     ax.text(J0 + 0.015, 0.2425, "everyone's\nstarting trust", fontsize=5.0, va="top", color=fs.INK2)
-    ax.set_xlim(0.1, 0.8); ax.set_ylim(0, 0.25); ax.set_xlabel("checker quality J = TPR − FPR")
+    ax.set_xlim(0.1, 0.8); ax.set_ylim(0, 0.25); ax.set_xlabel("checker quality $J$ = TPR − FPR")
     ax.set_ylabel("split of trust (dip)")
     ax.legend(fontsize=5.3, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3, frameon=False, handlelength=2.6,
               columnspacing=1.2)

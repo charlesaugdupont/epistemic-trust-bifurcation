@@ -9,8 +9,8 @@ import figstyle as fs
 from gsa import pawn_bootstrap
 fs.setup()
 
-LABELS = {"phi": "share of fakes φ", "cost": "relative cost c/g", "lam": "loss / gain ℓ/g", "J0": "starting trust J₀",
-          "kappa": "prior strength κ", "spread": "spread of starting trust (± w)", "tpr": "checker hit rate (TPR)",
+LABELS = {"phi": "share of fakes $\\phi$", "cost": "relative cost $c/g$", "lam": "loss / gain $\\ell/g$", "J0": "starting trust $J_0$",
+          "kappa": "prior strength $\\kappa$", "spread": "spread of starting trust ($\\pm w$)", "tpr": "checker hit rate (TPR)",
           "fpr": "checker false-alarm rate (FPR)", "dummy": "dummy input (noise floor)"}
 OUTS = [("dead", "nothing circulates"), ("dip4", "split of trust\n(dip)"), ("frac_locked", "share\nnot checking"),
         ("frac_trapped", "share\ntrapped"), ("delta", "reach gap\n(genuine − fake)"), ("welfare_sen", "welfare\n(Sen index)")]

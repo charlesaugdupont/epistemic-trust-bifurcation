@@ -31,13 +31,13 @@ def make(parquet, out, lam=2.0):
             g = g[np.isclose((g.index * 1000).round() % 50, 0)]               # even lattice rows only (phi = 0.05, 0.10, ...)
             ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=col, alpha=0.25, lw=0)
             ax.plot(g.index, g["mean"], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.4, mec="white", mew=0.3,
-                    markevery=2, label=f"c/g = {c:g}")
-        ax.set_xlabel("share of fakes φ"); ax.set_ylabel(lab); ax.set_xlim(0, 1); ax.set_xticks([0.1, 0.5, 0.9])
+                    markevery=2, label=f"$c/g$ = {c:g}")
+        ax.set_xlabel("share of fakes $\\phi$"); ax.set_ylabel(lab); ax.set_xlim(0, 1); ax.set_xticks([0.1, 0.5, 0.9])
     axs[0].set_ylim(-0.05, 1.0); axs[1].set_ylim(-0.05, 1.0); axs[2].set_ylim(0, 1)
     axs[2].plot([0, 1], [0, 1], color=fs.INK2, lw=0.6, ls=":")
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", bbox_to_anchor=(0.4, 0.97), ncol=4, fontsize=5.8, frameon=False, columnspacing=1.6,
-               handlelength=2.6, title=f"relative cost of checking (ℓ/g = {lam:g})", title_fontsize=5.8)
+               handlelength=2.6, title=f"relative cost of checking ($\\ell/g$ = {lam:g})", title_fontsize=5.8)
     # D: reach gap vs share not checking
     ax = axs[3]
     P = D[D.phi.between(0.19, 0.61)].groupby(["phi", "cost"])[["delta", "frac_locked", "reach_true"]].mean().reset_index()
@@ -45,10 +45,10 @@ def make(parquet, out, lam=2.0):
     cmap = LinearSegmentedColormap.from_list("cost", [fs.CM_LOCK(x) for x in np.linspace(0.3, 1.0, 8)])
     sc = ax.scatter(P.frac_locked, P.delta, c=np.log10(P.cost), s=5, cmap=cmap, vmin=-3, vmax=0, lw=0)
     cax = ax.inset_axes([1.05, 0.1, 0.05, 0.8]); cb = fig.colorbar(sc, cax=cax)
-    cb.set_ticks([-3, -2, -1, 0]); cb.set_ticklabels(["0.001", "0.01", "0.1", "1"]); cb.set_label("c/g", fontsize=5.6, labelpad=1)
+    cb.set_ticks([-3, -2, -1, 0]); cb.set_ticklabels(["0.001", "0.01", "0.1", "1"]); cb.set_label("$c/g$", fontsize=5.6, labelpad=1)
     cb.ax.tick_params(labelsize=5)
     r = np.corrcoef(P.frac_locked, P.delta)[0, 1]
-    ax.text(0.97, 0.97, f"φ = 0.2–0.6\nr = {r:.2f}", transform=ax.transAxes, ha="right", va="top", fontsize=5.4)
+    ax.text(0.97, 0.97, f"$\\phi$ = 0.2–0.6\nr = {r:.2f}", transform=ax.transAxes, ha="right", va="top", fontsize=5.4)
     ax.set_xlim(0, 1); ax.set_ylim(-0.05, 1.0)
     ax.set_xlabel("share not checking"); ax.set_ylabel("reach of genuine items\nminus reach of fakes")
     for a, L in zip(axs, "ABCD"):
@@ -72,8 +72,8 @@ def cost_lines(ax, D, m, costs=COSTS):
         g = g[np.isclose((g.index * 1000).round() % 50, 0)]               # even lattice rows only (phi = 0.05, 0.10, ...)
         ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=col, alpha=0.25, lw=0)
         ax.plot(g.index, g["mean"], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.4, mec="white", mew=0.3,
-                markevery=2, label=f"c/g = {c:g}")
-    ax.set_xlabel("share of fakes φ"); ax.set_xlim(0, 1); ax.set_xticks([0.1, 0.5, 0.9])
+                markevery=2, label=f"$c/g$ = {c:g}")
+    ax.set_xlabel("share of fakes $\\phi$"); ax.set_xlim(0, 1); ax.set_xticks([0.1, 0.5, 0.9])
 
 
 def make_si(parquet, out, lam=2.0):
@@ -90,13 +90,13 @@ def make_si(parquet, out, lam=2.0):
             g = g[np.isclose((g.index * 1000).round() % 50, 0)]               # even lattice rows only (phi = 0.05, 0.10, ...)
             ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=col, alpha=0.25, lw=0)
             ax.plot(g.index, g["mean"], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.4, mec="white", mew=0.3,
-                    markevery=2, label=f"c/g = {c:g}")
-        ax.set_xlabel("share of fakes φ"); ax.set_ylabel(lab); ax.set_xlim(0, 1); ax.set_xticks([0.1, 0.5, 0.9])
+                    markevery=2, label=f"$c/g$ = {c:g}")
+        ax.set_xlabel("share of fakes $\\phi$"); ax.set_ylabel(lab); ax.set_xlim(0, 1); ax.set_xticks([0.1, 0.5, 0.9])
     axs[0].set_ylim(-0.05, 1.0); axs[1].set_ylim(0, 1)
     axs[1].plot([0, 1], [0, 1], color=fs.INK2, lw=0.6, ls=":")
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", bbox_to_anchor=(0.5, 0.97), ncol=4, fontsize=5.8, frameon=False, columnspacing=1.4,
-               handlelength=2.6, title=f"relative cost of checking (ℓ/g = {lam:g})", title_fontsize=5.8)
+               handlelength=2.6, title=f"relative cost of checking ($\\ell/g$ = {lam:g})", title_fontsize=5.8)
     for a, L in zip(axs, "AB"):
         fs.panel_label(a, L, x=-0.36, y=1.03)
     fig.savefig(out, bbox_inches="tight"); print("saved", out)

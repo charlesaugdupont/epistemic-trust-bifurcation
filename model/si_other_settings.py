@@ -15,8 +15,8 @@ from figstyle import degree_axis, by_degree
 from fig_two_checkers import D_BINS, USE, ci95, line, runs_at, time_axis, usage_over_time
 fs.setup()
 
-ROWS = [(0.3, 0.05, "main setting\nφ = 0.3, c/g = 0.05"), (0.3, 0.01, "cheaper checking\nφ = 0.3, c/g = 0.01"),
-        (0.3, 0.2, "more expensive checking\nφ = 0.3, c/g = 0.2"), (0.6, 0.05, "more fakes\nφ = 0.6, c/g = 0.05")]
+ROWS = [(0.3, 0.05, "main setting\n$\\phi$ = 0.3, $c/g$ = 0.05"), (0.3, 0.01, "cheaper checking\n$\\phi$ = 0.3, $c/g$ = 0.01"),
+        (0.3, 0.2, "more expensive checking\n$\\phi$ = 0.3, $c/g$ = 0.2"), (0.6, 0.05, "more fakes\n$\\phi$ = 0.6, $c/g$ = 0.05")]
 BINS = np.linspace(-1, 1, 81)
 GROUPS = [("never checked", fs.NEVER), ("checked, then stopped", fs.LOCKED), ("still checks", fs.USER)]
 
@@ -58,7 +58,7 @@ def make_one(data, out):
         ax.axvline(0.70, color=fs.ACTUAL, lw=0.7, ls="--")
         ax.set_ylabel("% of agents (log)"); row_label(ax, lab)
         if r == len(ROWS) - 1:
-            ax.set_xlabel("trust in the checker Ĵ")
+            ax.set_xlabel("trust in the checker $\\hat J$")
         # (b) groups over time
         ax = axs[r, 1]; tt = np.maximum(runs[0]["times"], 1)
         never = [1 - p["ever"] for p in runs]; burned = [p["burned"] for p in runs]; active = [p["ever"] - p["burned"] for p in runs]
@@ -79,14 +79,14 @@ def make_one(data, out):
         line(ax, g.index.values, g["mean"].values, g["hw"].values, 0, fs.BLUE, "share not checking")
         gone = sorted(set(np.round(B.J0, 4)) - set(np.round(g.index.values, 4)))   # no run circulates there
         if gone:
-            ax.text(0.01, 0.98, "J₀ = " + ", ".join(f"{x:g}" for x in gone) + ":\nnothing circulates", fontsize=4.8,
+            ax.text(0.01, 0.98, "$J_0$ = " + ", ".join(f"{x:g}" for x in gone) + ":\nnothing circulates", fontsize=4.8,
                     ha="left", va="top", color=fs.INK2)
         never_pays = (1 - B.frac_worth).mean()
         ax.axhline(never_pays, color=fs.INK2, lw=0.6, ls=":")
         ax.text(0.0, never_pays - 0.03, "priced out", fontsize=4.8, ha="left", va="top", color=fs.INK2)
         ax.set_ylim(-0.02, 1.02); ax.set_xlim(-0.02, 0.62); ax.set_ylabel("share not checking")
         if r == len(ROWS) - 1:
-            ax.set_xlabel("starting trust J₀ (same for all)")
+            ax.set_xlabel("starting trust $J_0$ (same for all)")
         # (d) spread of starting beliefs
         ax = axs[r, 3]
         if (phi, c) == (0.3, 0.05):
@@ -101,7 +101,7 @@ def make_one(data, out):
         ax.text(0.97, 0.95, f"not checking:\n{nl.iloc[0]:.0%} at w = 0,\n{nl.iloc[-1]:.0%} at w = {nl.index[-1]:g}",
                 transform=ax.transAxes, ha="right", va="top", fontsize=4.8, color=fs.INK2, linespacing=1.15)
         if r == len(ROWS) - 1:
-            ax.set_xlabel("spread of starting beliefs\nabout the checker (± w)")
+            ax.set_xlabel("spread of starting beliefs\nabout the checker ($\\pm w$)")
         if r == 0:
             for k, t in enumerate(["trust after 2,000 items", "groups over time", "starting trust", "spread of starting beliefs"]):
                 axs[0, k].set_title(t, fontsize=6.4)
@@ -137,7 +137,7 @@ def make_two(data, out):
             line(ax, cen, mu[:, i], er[:, i], i, col, gl)
         ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02); degree_axis(ax, cen.min(), cen.max()); ax.set_ylabel("share who used…")
         if r == len(ROWS) - 1:
-            ax.set_xlabel("number of neighbours k")
+            ax.set_xlabel("number of neighbours $k$")
         ax = axs[r, 3]
         if (phi, c) == (0.3, 0.05):
             asy = [a for e, a in A2 if e["design"] == "asymmetric" and abs(e["cost"] - c) < 1e-9 and e["ratio"] == 3.0]
@@ -149,7 +149,7 @@ def make_two(data, out):
             line(ax, cen, mu[:, i], er[:, i], i, col, gl)
         ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02); degree_axis(ax, cen.min(), cen.max()); ax.set_ylabel("share who used…")
         if r == len(ROWS) - 1:
-            ax.set_xlabel("number of neighbours k")
+            ax.set_xlabel("number of neighbours $k$")
         if r == 0:
             for k, t in enumerate(["trust in A − B, after 2,000 items", "what agents used, over time", "identical checkers",
                                    "AI detector vs professional"]):

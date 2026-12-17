@@ -110,18 +110,18 @@ def make(parquet, out, net, main_lam=2.0, main=(0.3, 0.05), cache=None):
             ax.set_yticks([-3, -2, -1, 0])
             ax.set_xticks([0.1, 0.5, 0.9])
             if j == 0:
-                ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.set_ylabel("relative cost c/g")
+                ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.set_ylabel("relative cost $c/g$")
                 fs.panel_label(ax, "ABC"[i], x=-0.62, y=0.98)
                 ax.text(-0.02, 1.03, lab, transform=ax.transAxes, fontsize=6.2, ha="left", va="bottom", color=fs.INK,
                         fontweight="bold" if False else "normal")
             else:
                 ax.set_yticklabels([])
             if i == 2:
-                ax.set_xlabel("share of fakes φ")
+                ax.set_xlabel("share of fakes $\\phi$")
             else:
                 ax.set_xticklabels([])
             if i == 0:
-                ax.set_title(f"ℓ/g = {lam:g}", fontsize=6.8, pad=14)
+                ax.set_title(f"$\\ell/g$ = {lam:g}", fontsize=6.8, pad=14)
             for sp in ("top", "right"):
                 ax.spines[sp].set_visible(False)
         cax = fig.add_subplot(left[i, 3])
@@ -144,12 +144,12 @@ def make(parquet, out, net, main_lam=2.0, main=(0.3, 0.05), cache=None):
             ax.plot(T[:, 0], T[:, 1 + k], color=cols[i], lw=2.4, alpha=0.35, solid_capstyle="round", zorder=1)
             ax.errorbar(s.index, s["mean"], yerr=s["hw"], fmt="none", ecolor=cols[i], elinewidth=0.7, capsize=0, zorder=2)
             ax.plot(s.index, s["mean"], ls="none", marker=fs.MARKERS[i], ms=2.8, color=cols[i], mec="white",
-                    mew=0.3, label=f"ℓ/g = {lam:g}", zorder=3)                 # 95% CIs: error bars, mostly hidden by markers
+                    mew=0.3, label=f"$\\ell/g$ = {lam:g}", zorder=3)                 # 95% CIs: error bars, mostly hidden by markers
         ax.set_xscale("log"); ax.set_xlim(8e-4, 1.25); ax.set_xticks([0.001, 0.01, 0.1, 1])
         ax.set_xticklabels(["0.001", "0.01", "0.1", "1"])
         ax.set_ylim(0, 1.0 if k == 0 else 0.3); ax.set_ylabel(lab)
-        ax.set_xlabel("relative cost c/g")
-        ax.set_title("φ = 0.2–0.5", fontsize=6.2)
+        ax.set_xlabel("relative cost $c/g$")
+        ax.set_title("$\\phi$ = 0.2–0.5", fontsize=6.2)
         if k == 0:
             h_lam, l_lam = ax.get_legend_handles_labels()
     hs = [Patch(facecolor="#e4e2dc", edgecolor="#9a978f", hatch="//////")] + h_lam + [Line2D([], [], color=fs.INK2, lw=2.4, alpha=0.35)]
@@ -170,11 +170,11 @@ def hex_axes(ax, left_col, bottom_row, lab_y=True):
     ax.set_aspect(ASPECT, adjustable="box")
     ax.set_yticks([-3, -2, -1, 0]); ax.set_xticks([0.1, 0.5, 0.9])
     if left_col:
-        ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.set_ylabel("relative cost c/g")
+        ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.set_ylabel("relative cost $c/g$")
     else:
         ax.set_yticklabels([])
     if bottom_row:
-        ax.set_xlabel("share of fakes φ")
+        ax.set_xlabel("share of fakes $\\phi$")
     else:
         ax.set_xticklabels([])
 
@@ -228,11 +228,11 @@ def theory_panels(fig, axs, D, net, cache, lams=(1.0, 2.0, 4.0), letters="EF"):
             ax.plot(T[:, 0], T[:, 1 + k], color=cols[i], lw=2.4, alpha=0.35, solid_capstyle="round", zorder=1)
             ax.errorbar(sc.index, sc["mean"], yerr=sc["hw"], fmt="none", ecolor=cols[i], elinewidth=0.7, capsize=0, zorder=2)
             ax.plot(sc.index, sc["mean"], ls="none", marker=fs.MARKERS[i], ms=2.8, color=cols[i], mec="white",
-                    mew=0.3, label=f"ℓ/g = {lam:g}", zorder=3)
+                    mew=0.3, label=f"$\\ell/g$ = {lam:g}", zorder=3)
         ax.set_xscale("log"); ax.set_xlim(8e-4, 1.25); ax.set_xticks([0.001, 0.01, 0.1, 1])
         ax.set_xticklabels(["0.001", "0.01", "0.1", "1"]); ax.minorticks_off()
-        ax.set_ylim(0, 1.0 if k == 0 else 0.25); ax.set_ylabel(lab); ax.set_xlabel("relative cost c/g")
-        ax.set_title("φ = 0.2–0.5", fontsize=6.2)
+        ax.set_ylim(0, 1.0 if k == 0 else 0.25); ax.set_ylabel(lab); ax.set_xlabel("relative cost $c/g$")
+        ax.set_title("$\\phi$ = 0.2–0.5", fontsize=6.2)
     h, l = axs[0].get_legend_handles_labels()
     return h + [Line2D([], [], color=fs.INK2, lw=2.4, alpha=0.35)], [f"{x}: simulation" for x in l] + ["theory (one-agent model)"]
 
@@ -260,10 +260,10 @@ def make_main(parquet, out, net, main_lam=2.0, cache=None, band=(0.19, 0.51)):
     cmap = LinearSegmentedColormap.from_list("cost", [fs.CM_LOCK(x) for x in np.linspace(0.35, 1.0, 8)])
     sc = ax.scatter(P.frac_locked, P.delta, c=np.log10(P.cost), s=5, cmap=cmap, vmin=-3, vmax=0, lw=0)
     cax = ax.inset_axes([0.08, 0.13, 0.44, 0.045]); cb = fig.colorbar(sc, cax=cax, orientation="horizontal")
-    cb.set_ticks([-3, -2, -1, 0]); cb.set_ticklabels(["0.001", "0.01", "0.1", "1"]); cax.set_title("c/g", fontsize=5.6, pad=2)
+    cb.set_ticks([-3, -2, -1, 0]); cb.set_ticklabels(["0.001", "0.01", "0.1", "1"]); cax.set_title("$c/g$", fontsize=5.6, pad=2)
     cb.ax.tick_params(labelsize=5, pad=1.5)
     r = np.corrcoef(P.frac_locked, P.delta)[0, 1]
-    ax.text(0.95, 0.97, f"φ = {band[0] + 0.01:.1f}–{band[1] - 0.01:.1f}\nr = {r:.2f}", transform=ax.transAxes, ha="right",
+    ax.text(0.95, 0.97, f"$\\phi$ = {band[0] + 0.01:.1f}–{band[1] - 0.01:.1f}\nr = {r:.2f}", transform=ax.transAxes, ha="right",
             va="top", fontsize=5.4)
     ax.set_xlim(0, 1); ax.set_ylim(-0.05, 1.0)
     ax.set_xlabel("share not checking"); ax.set_ylabel("reach of genuine items\nminus reach of fakes")
@@ -278,7 +278,7 @@ def make_main(parquet, out, net, main_lam=2.0, cache=None, band=(0.19, 0.51)):
     ls = ["nothing circulates (A–D)"] + [x + (" (F, G)" if i == 0 else "") for i, x in enumerate(l_c)]
     fig.legend(hs, ls, loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=5, fontsize=5.6, frameon=False,
                handlelength=2.4, columnspacing=1.4)
-    row_labels(fig, [(axes[0], f"ℓ/g = {main_lam:g}")])
+    row_labels(fig, [(axes[0], f"$\\ell/g$ = {main_lam:g}")])
     fig.savefig(out, bbox_inches="tight"); print("saved", out)
 
 
@@ -291,7 +291,7 @@ def make_ratios(parquet, out, lams=(1.0, 4.0), net="twitter", cache=None):
     rows = []
     for i, lam in enumerate(lams):
         axes = map_row(fig, outer[i], D, lam, letters="ABCDEFGH"[4 * i:4 * i + 4], titles=(i == 0))
-        rows.append((axes[0], f"ℓ/g = {lam:g}"))
+        rows.append((axes[0], f"$\\ell/g$ = {lam:g}"))
     bsub = outer[-1].subgridspec(1, 3, wspace=0.55, width_ratios=[1, 1, 0.9])
     axs = [fig.add_subplot(bsub[0, 0]), fig.add_subplot(bsub[0, 1])]
     k0 = 4 * len(lams)

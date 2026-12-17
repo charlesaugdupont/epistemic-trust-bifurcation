@@ -109,7 +109,7 @@ def curve(ax, sub, m, col, i, label, hollow=False):
 
 def cost_axis(ax):
     ax.set_xscale("log"); ax.set_xlim(8e-4, 1.25); ax.set_xticks(COSTTICKS[0]); ax.set_xticklabels(COSTTICKS[1])
-    ax.minorticks_off(); ax.set_xlabel("relative cost c/g")
+    ax.minorticks_off(); ax.set_xlabel("relative cost $c/g$")
 
 
 def make(data, out):

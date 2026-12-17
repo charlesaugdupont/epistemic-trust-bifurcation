@@ -101,11 +101,11 @@ def make(data, out, table_prefix=None):
         cen, mu, er = checked_by_degree(pick(d[exp]["A"], key, val), edges)
         ax.fill_between(cen, mu - er, mu + er, color=col, alpha=0.15, lw=0)
         ax.plot(cen, mu, color=col, ls=ls, marker=mk, ms=2.8, mec="white", mew=0.3, lw=1.1, label=lab); allc.extend(cen)
-    ax.set_xscale("log"); degree_axis(ax, min(allc), max(allc)); ax.set_xlabel("number of neighbours k")
+    ax.set_xscale("log"); degree_axis(ax, min(allc), max(allc)); ax.set_xlabel("number of neighbours $k$")
     ax.axvline(kbar, color=fs.INK2, lw=0.5, ls=(0, (1, 2)), zorder=0)
     ax.text(kbar * 1.12, 0.02, "average\naudience", fontsize=5.0, color=fs.INK2, ha="left", va="bottom")
     ax.set_ylim(-0.02, 1.02); ax.set_ylabel("share of received items checked")
-    ax.set_title(f"who checks (c/g = {COST:g}, φ = 0.3, ℓ/g = 2)", fontsize=6.3)
+    ax.set_title(f"who checks ($c/g$ = {COST:g}, $\\phi$ = 0.3, $\\ell/g$ = 2)", fontsize=6.3)
     ax.legend(fontsize=5.4, loc="center left", bbox_to_anchor=(1.03, 0.5), frameon=False, handlelength=2.6,
               title="how the stakes grow\nwith the audience", title_fontsize=5.6, alignment="left")
     fig.savefig(out, bbox_inches="tight"); print("saved", out)

@@ -56,7 +56,7 @@ def make(parquet, out, cost=0.05):
                       ncol=1)                                         # every panel has its own legend
             fs.panel_label(ax, "ABCD"[len(GROUPS) * r + j], x=-0.3 if j == 0 else -0.1, y=1.02 if r else 1.2)
     nr = f"{min(nruns)}" if len(nruns) == 1 else f"{min(nruns)}–{max(nruns)}"     # was hard-coded "3" before the 6 Nov top-up
-    fig.text(0.5, 0.995, f"c/g = {cost:g}, φ = 0.3, ℓ/g = 2; mean of {nr} simulations (bands: 95% CI)", ha="center", va="top",
+    fig.text(0.5, 0.995, f"$c/g$ = {cost:g}, $\\phi$ = 0.3, $\\ell/g$ = 2; mean of {nr} simulations (bands: 95% CI)", ha="center", va="top",
              fontsize=5.8, color=fs.INK2)
     fig.savefig(out, bbox_inches="tight"); print("saved", out)
 

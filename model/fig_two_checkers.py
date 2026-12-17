@@ -118,7 +118,7 @@ def make(data, out, phi=0.3, cost=0.05, moments=(0, 10, 50, 300, 2000)):
     mid = outer[1].subgridspec(1, 2, wspace=0.42)
     # B: what agents used, over time
     ax = fig.add_subplot(mid[0, 0]); fs.panel_label(ax, "B", x=-0.2, y=1.06)
-    usage_over_time(ax, runs, title=f"what agents used, c/g = {cost:g}")
+    usage_over_time(ax, runs, title=f"what agents used, $c/g$ = {cost:g}")
     ax.legend(fontsize=5.6, loc="upper right", bbox_to_anchor=(0.99, 0.99), ncol=2, handlelength=2.2, columnspacing=1.0)
     # C: the split between checkers over time, three costs
     ax = fig.add_subplot(mid[0, 1]); fs.panel_label(ax, "C", x=-0.2, y=1.06)
@@ -129,7 +129,7 @@ def make(data, out, phi=0.3, cost=0.05, moments=(0, 10, 50, 300, 2000)):
         ax.fill_between(tt, lo, hi, color=col, alpha=0.25, lw=0)
         ax.plot(tt, m, color=col, ls=fs.DASHES[i], lw=1.2)
         ax.plot(tt[::12], m[::12], ls="none", marker=fs.MARKERS[i], color=col, ms=2.6, mec="white", mew=0.3)
-        ax.plot([], [], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.6, label=f"c/g = {c:g} ({len(rr)} simulations)")
+        ax.plot([], [], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.6, label=f"$c/g$ = {c:g} ({len(rr)} simulations)")
     time_axis(ax, tt[-1]); ax.set_ylim(0, 1)
     ax.set_xlabel("items circulated"); ax.set_ylabel("share with a clear favourite\n(|trust in A − B| > 0.2)")
     ax.set_title("a clear favourite, among agents who can still check", fontsize=6.3)
@@ -142,8 +142,8 @@ def make(data, out, phi=0.3, cost=0.05, moments=(0, 10, 50, 300, 2000)):
     cen, mu, er = by_degree(runs, 12, fns)
     for i, (c_, lab) in enumerate([(fs.ONLY_ONE, "only one checker"), (fs.BOTH, "both"), (fs.NEVER, "neither")]):
         line(ax, cen, mu[:, i], er[:, i], i, c_, lab)
-    ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02); ax.set_xlabel("number of neighbours k"); ax.set_ylabel("share of agents who used…")
-    degree_axis(ax, cen.min(), cen.max()); ax.set_title(f"identical checkers, c/g = {cost:g}", fontsize=6.3)
+    ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02); ax.set_xlabel("number of neighbours $k$"); ax.set_ylabel("share of agents who used…")
+    degree_axis(ax, cen.min(), cen.max()); ax.set_title(f"identical checkers, $c/g$ = {cost:g}", fontsize=6.3)
     ax.legend(fontsize=5.6, loc="center left", bbox_to_anchor=(0.02, 0.5), handlelength=2.2)
     # E: AI detector vs professional, by degree
     ax = fig.add_subplot(bot[0, 1]); fs.panel_label(ax, "E", x=-0.2, y=1.06)
@@ -154,7 +154,7 @@ def make(data, out, phi=0.3, cost=0.05, moments=(0, 10, 50, 300, 2000)):
     for i, (c_, lab) in enumerate([(fs.CHK_A, "AI detector only"), (fs.CHK_B, "both (detector and\nprofessional)"),
                                    (fs.NEVER, "neither")]):
         line(ax, cen, mu[:, i], er[:, i], i, c_, lab)
-    ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02); ax.set_xlabel("number of neighbours k"); ax.set_ylabel("share of agents who used…")
+    ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02); ax.set_xlabel("number of neighbours $k$"); ax.set_ylabel("share of agents who used…")
     degree_axis(ax, cen.min(), cen.max())
     ax.set_title(f"AI detector vs professional (3× the cost, TPR 0.95, FPR 0.03)", fontsize=6.3)
     ax.legend(fontsize=5.6, loc="center left", bbox_to_anchor=(0.02, 0.55), handlelength=2.2)

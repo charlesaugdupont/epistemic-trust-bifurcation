@@ -57,7 +57,7 @@ def schematic(ax):
         ax.add_patch(Circle((x0, -0.04), 0.025, fc=col, ec=fs.INK2, lw=0.4, clip_on=False))
         ax.text(x0 + 0.045, -0.04, lab, fontsize=5, va="center", clip_on=False)
     # boxes (sized with generous margins so that the text also fits in PDF viewers)
-    box(ax, 1.05, 0.24, 0.96, 0.62, "agent $i$ receives an item\nfrom neighbour $j$\n(fake with probability $\\varphi$)\n\n"
+    box(ax, 1.05, 0.24, 0.96, 0.62, "agent $i$ receives an item\nfrom neighbour $j$\n(fake with probability $\\phi$)\n\n"
         "estimates $p$ = P(genuine)\nfrom $j$'s past items\nand the base rate $\\pi_i$", "#eef3fb", fs_=5.2)
     arrow(ax, 0.91, 0.55, 1.04, 0.55)
     box(ax, 2.15, 0.70, 0.82, 0.23, "share: $+g\\,s_i$ if genuine,\n$-\\ell\\,s_i$ if fake", "#d7e6f8", fs_=5.2)
@@ -90,15 +90,15 @@ def regions(ax, c=0.05):
     th1 = c * (1 / G + 1 / L); th6 = 6 * th1; ptip = L / (G + L)
     ax.axhline(1 / 3, color=fs.INK2, lw=0.6, ls="-.")
     ax.text(0.98, 1 / 3 - 0.015, "starting trust", fontsize=5.2, color=fs.INK2, ha="right", va="top")
-    for th, lab, side in [(th1, "θ, average\naudience", 1), (th6, "θ, audience\n1/6 of average", -1)]:
+    for th, lab, side in [(th1, "$\\theta$, average\naudience", 1), (th6, "$\\theta$, audience\n1/6 of average", -1)]:
         ax.plot([ptip], [th], marker="o", ms=2.6, color=fs.INK, zorder=5)
         ax.text(ptip + side * 0.035, th, lab, fontsize=5.0, ha="left" if side > 0 else "right", va="center", color=fs.INK)
     ax.text(0.6, 0.915, "check, audience\n1/6 of average", fontsize=4.8, ha="center", va="center", color=fs.INK)
     for x, y, lab in [(0.16, -0.12, "discard"), (0.22, 0.86, "check"), (0.88, -0.12, "share")]:
         ax.text(x, y, lab, fontsize=6.2, ha="center", va="center", color=fs.INK, fontweight="bold")
-    ax.set_xlabel("agent's estimate that the item is genuine"); ax.set_ylabel("trust in the checker  Ĵ")
+    ax.set_xlabel("agent's estimate that the item is genuine"); ax.set_ylabel("trust in the checker  $\\hat J$")
     ax.set_xlim(0, 1); ax.set_ylim(-0.2, 1.0)
-    ax.set_title(f"filled: average audience; c/g = {c:g}", fontsize=5.8, color=fs.INK2)
+    ax.set_title(f"filled: average audience; $c/g$ = {c:g}", fontsize=5.8, color=fs.INK2)
 
 
 def thresholds(ax, kbar, shares, c=0.05, kmax=5000, ylim=(-0.05, 1.0)):
@@ -115,11 +115,11 @@ def thresholds(ax, kbar, shares, c=0.05, kmax=5000, ylim=(-0.05, 1.0)):
     ax.axhline(Jt, color=fs.ACTUAL, lw=0.9, zorder=2)
     for lo, hi, col in [(1, k1, fs.NEVER), (k1, k2, fs.LOCKED), (k2, kmax, fs.USER)]:
         ax.plot([lo, hi], [J0, J0], color=col, lw=2.4, solid_capstyle="butt", zorder=4)
-    ax.text(kmax * 0.85, Jt + 0.015, "checker's actual J", fontsize=5.2, ha="right", va="bottom", color=fs.INK)
+    ax.text(kmax * 0.85, Jt + 0.015, "checker's actual $J$", fontsize=5.2, ha="right", va="bottom", color=fs.INK)
     ax.text(kmax * 0.85, J0 - 0.025, "everyone's\nstarting trust", fontsize=5.0, ha="right", va="top", color=fs.INK2)
-    ax.text(kmax * 0.85, 0.955, "trust above θ:\nchecking pays", fontsize=5.2, ha="right", va="top", color=fs.INK2,
+    ax.text(kmax * 0.85, 0.955, "trust above $\\theta$:\nchecking pays", fontsize=5.2, ha="right", va="top", color=fs.INK2,
             style="italic")
-    kt = 300; ax.text(kmax * 0.85, a * kbar / kt + 0.025, "threshold θ", fontsize=5.4, ha="right", va="bottom", color=fs.INK,
+    kt = 300; ax.text(kmax * 0.85, a * kbar / kt + 0.025, "threshold $\\theta$", fontsize=5.4, ha="right", va="bottom", color=fs.INK,
                       fontweight="bold")                              # right-aligned like the other labels (6 Nov: θ clipped)
     ax.text(np.sqrt(1 * k1) * 0.9, J0 + 0.03, f"priced out\n{100 * shares[0]:.0f}%", fontsize=5.6, ha="center", va="bottom",
             color=fs.INK)
@@ -130,8 +130,8 @@ def thresholds(ax, kbar, shares, c=0.05, kmax=5000, ylim=(-0.05, 1.0)):
             va="bottom", color=fs.INK)
     ax.set_xscale("log"); ax.set_xlim(1, kmax); ax.set_ylim(*ylim)
     ax.set_xticks([1, 10, 100, 1000]); ax.set_xticklabels(["1", "10", "100", "1000"]); ax.minorticks_off()
-    ax.set_xlabel("number of neighbours k"); ax.set_ylabel("trust in the checker  Ĵ")
-    ax.set_title(f"who checks at the start (c/g = {c:g})", fontsize=5.8, color=fs.INK2)
+    ax.set_xlabel("number of neighbours $k$"); ax.set_ylabel("trust in the checker  $\\hat J$")
+    ax.set_title(f"who checks at the start ($c/g$ = {c:g})", fontsize=5.8, color=fs.INK2)
 
 
 def trajectories(ax, q, theta=0.2, n=60, k=40, kbar=252.5, c=0.05, ylim=(-0.05, 1.0)):
@@ -148,17 +148,17 @@ def trajectories(ax, q, theta=0.2, n=60, k=40, kbar=252.5, c=0.05, ylim=(-0.05, 
             ax.plot(h, P[i, h], "s", ms=2.0, color=fs.LOCKED)
         else:
             ax.plot(x, P[i], color=fs.USER, lw=0.5, alpha=0.45)
-    ax.axhline(theta, color=fs.INK, lw=0.9, ls="--"); ax.text(k, theta + 0.015, "threshold θ", ha="right", va="bottom", fontsize=5.6)
+    ax.axhline(theta, color=fs.INK, lw=0.9, ls="--"); ax.text(k, theta + 0.015, "threshold $\\theta$", ha="right", va="bottom", fontsize=5.6)
     ax.axhline(T_TRUE - F_TRUE, color=fs.ACTUAL, lw=0.8)
-    ax.text(0.6, T_TRUE - F_TRUE + 0.02, "checker's actual J", fontsize=5.4, ha="left", va="bottom", color=fs.INK,
+    ax.text(0.6, T_TRUE - F_TRUE + 0.02, "checker's actual $J$", fontsize=5.4, ha="left", va="bottom", color=fs.INK,
             bbox=dict(fc="white", ec="none", pad=0.6, alpha=0.85), zorder=5)
-    ax.text(0.8, 0.985, "keep checking:\ntrust nears the actual J", fontsize=5.2, ha="left", va="top", color=fs.USER,
+    ax.text(0.8, 0.985, "keep checking:\ntrust nears the actual $J$", fontsize=5.2, ha="left", va="top", color=fs.USER,
             fontweight="bold")
-    ax.text(k - 0.5, -0.035, "hit θ: stop checking,\ntrust frozen (trapped)", fontsize=5.2, ha="right", va="bottom",
+    ax.text(k - 0.5, -0.035, "hit $\\theta$: stop checking,\ntrust frozen (trapped)", fontsize=5.2, ha="right", va="bottom",
             color=fs.LOCKED, fontweight="bold")
-    ax.set_xlabel("checks made by the agent"); ax.set_ylabel("trust in the checker  Ĵ"); ax.set_ylim(*ylim); ax.set_xlim(0, k)
+    ax.set_xlabel("checks made by the agent"); ax.set_ylabel("trust in the checker  $\\hat J$"); ax.set_ylim(*ylim); ax.set_xlim(0, k)
     kk = c * (1 / G + 1 / L) * kbar / theta
-    ax.set_title(f"{n} identical agents (θ = {theta:g})", fontsize=5.8, color=fs.INK2)
+    ax.set_title(f"{n} identical agents ($\\theta$ = {theta:g})", fontsize=5.8, color=fs.INK2)
 
 
 def load_runs(mech_pkl):
@@ -192,8 +192,8 @@ def by_degree(ax, mech_pkl, show_max=0.05):
         degs = np.unique(np.round(np.geomspace(1, A.deg.max(), 40)))
         th = (c / (degs / (sub.deg.mean()))) * (1 / G + 1 / L)
         ax.plot(degs, p_trap(th, prior=PRIOR, t=T_TRUE, f=F_TRUE, q=sub.q.mean()), color=col, lw=1)
-    ax.set_xscale("log"); ax.set_xlabel("number of neighbours k"); ax.set_ylabel("share not checking (Ĵ ≤ θ)")
-    ax.set_ylim(-0.02, 1.02); ax.legend(fontsize=5.2, loc="lower left", bbox_to_anchor=(0.0, 0.0), title="c/g", title_fontsize=5.4,
+    ax.set_xscale("log"); ax.set_xlabel("number of neighbours $k$"); ax.set_ylabel("share not checking ($\\hat J \\leq \\theta$)")
+    ax.set_ylim(-0.02, 1.02); ax.legend(fontsize=5.2, loc="lower left", bbox_to_anchor=(0.0, 0.0), title="$c/g$", title_fontsize=5.4,
                                         borderaxespad=0.3)
     ax.set_title("markers: simulation\nlines: one-agent model (no fitting)", fontsize=5.4, color=fs.INK2)
     tk = [t for t in [1, 10, 100, 1000] if t <= A.deg.max() * 1.5]

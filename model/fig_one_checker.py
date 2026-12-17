@@ -57,9 +57,9 @@ def make(agents_pkl, out, c_main=0.05, moments=(0, 10, 50, 300, 2000), J_true=0.
         else:
             ax.tick_params(labelleft=False)
         if k == len(moments) // 2:
-            ax.set_xlabel("trust in the checker Ĵ")
+            ax.set_xlabel("trust in the checker $\\hat J$")
         if k == len(moments) - 1:
-            ax.text(J_true + 0.03, 120, "checker's\nactual J", fontsize=5.0, va="top", color=fs.INK)
+            ax.text(J_true + 0.03, 120, "checker's\nactual $J$", fontsize=5.0, va="top", color=fs.INK)
     h, l = fig.axes[0].get_legend_handles_labels()
     order = [l.index(g[0]) for g in GROUPS]
     fig.legend([h[i] for i in order], [l[i] for i in order], loc="lower center", bbox_to_anchor=(0.5, 0.965), ncol=3,
@@ -92,7 +92,7 @@ def make(agents_pkl, out, c_main=0.05, moments=(0, 10, 50, 300, 2000), J_true=0.
         ax.fill_between(x, lo, hi, color=col, alpha=0.25, lw=0)
         ax.plot(x, m_, color=col, ls=fs.DASHES[i], lw=1.3)
         ax.plot(x[::12], m_[::12], ls="none", marker=fs.MARKERS[i], color=col, ms=2.8, mec="white", mew=0.3)
-        ax.plot([], [], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.8, label=f"c/g = {c:g}")
+        ax.plot([], [], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.8, label=f"$c/g$ = {c:g}")
     h, l = ax.get_legend_handles_labels()
     ax.set_xscale("log"); ax.set_xlim(1, tt[-1]); ax.set_ylim(0, 0.25)
     tk = [t for t in (1, 10, 100, 1000, 10000) if t <= tt[-1]]

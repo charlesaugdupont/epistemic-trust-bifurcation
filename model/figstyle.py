@@ -92,7 +92,7 @@ def setup():
         "legend.frameon": True, "legend.framealpha": 0.92, "legend.facecolor": "white", "legend.edgecolor": "#cfcdc7",
         "legend.fancybox": False, "legend.borderpad": 0.45, "patch.linewidth": 0.5,
         "lines.linewidth": 1.2, "lines.markersize": 3.2, "savefig.dpi": 300,
-        "pdf.fonttype": 42, "ps.fonttype": 42, "mathtext.fontset": "dejavusans", "hatch.linewidth": 0.35,
+        "pdf.fonttype": 42, "ps.fonttype": 42, "mathtext.fontset": "cm", "hatch.linewidth": 0.35,
     })
 
 

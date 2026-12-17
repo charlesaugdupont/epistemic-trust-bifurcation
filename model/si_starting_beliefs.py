@@ -37,7 +37,7 @@ def hex_panel(fig, ax, H, lam, kr):
     ax.text(0.015, ytop + 0.05, "most never start", fontsize=5.0, ha="left", va="top", color=fs.INK,
             bbox=dict(fc="white", ec="none", alpha=0.7, pad=0.3))
     ax.set_yticks([-3, -2, -1]); ax.set_yticklabels(["0.001", "0.01", "0.1"]); ax.set_xticks([0, 0.2, 0.4, 0.6])
-    ax.set_xlabel("starting trust J₀ (same for all)"); ax.set_ylabel("relative cost c/g")
+    ax.set_xlabel("starting trust $J_0$ (same for all)"); ax.set_ylabel("relative cost $c/g$")
     ax.set_title("split of trust (dip)", fontsize=6.5)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
@@ -59,7 +59,7 @@ def rect_panel(fig, ax, D, lam, kr):
     ax.plot(xx, 10 ** xx * (1 + 1 / lam) * kr, color=fs.INK, lw=0.8, ls="--")
     ax.set_xticks([-3, -2, -1]); ax.set_xticklabels(["0.001", "0.01", "0.1"]); ax.set_xlim(edges[0], edges[-1])
     ax.set_ylim(J0s[0] - dj / 2, J0s[-1] + dj / 2)
-    ax.set_xlabel("relative cost of checking  c/g"); ax.set_ylabel("starting trust J₀ (same for all)")
+    ax.set_xlabel("relative cost of checking  $c/g$"); ax.set_ylabel("starting trust $J_0$ (same for all)")
 
 
 def draw(fig, spec, D, c_show=0.05, lam=2.0, letters="ABCD", net="twitter", H=None):
@@ -87,27 +87,27 @@ def draw(fig, spec, D, c_show=0.05, lam=2.0, letters="ABCD", net="twitter", H=No
         col = fs.blues(4)[i]
         ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=col, alpha=0.25, lw=0)
         ax.plot(g.index, g["mean"], color=col, ls=fs.DASHES[i], marker=fs.MARKERS[i], ms=2.8, mec="white", mew=0.3,
-                label=f"κ = {kap:g}" + (" (default)" if kap == 3.0 else ""))
-    ax.set_xlabel("starting trust J₀ (same for all)"); ax.set_ylabel("share not checking"); ax.set_ylim(-0.02, 1.02)
+                label=f"$\\kappa$ = {kap:g}" + (" (default)" if kap == 3.0 else ""))
+    ax.set_xlabel("starting trust $J_0$ (same for all)"); ax.set_ylabel("share not checking"); ax.set_ylim(-0.02, 1.02)
     ax.legend(fontsize=5.0, title="prior strength", title_fontsize=5.0, loc="lower left", ncol=1, handlelength=1.8,
               borderaxespad=0.3)
-    ax.set_title(f"c/g = {c_show:g}", fontsize=6.5)
+    ax.set_title(f"$c/g$ = {c_show:g}", fontsize=6.5)
     # C, D: spreading the starting beliefs about the checker (± w around J0 = 1/3)
     S = D[(D.block == "spread") & np.isclose(D.cost, c_show)].assign(dip=lambda x: x.dip4 / 4)   # runs store 4 x dip
     ax = axs[2]; fs.panel_label(ax, letters[2], x=-0.2, y=1.04)
     g = fs.agg_ci(S, "width", "dip")
     ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=fs.VIOLET, alpha=0.2, lw=0)
     ax.plot(g.index, g["mean"], color=fs.VIOLET, marker="o", ms=2.8, mec="white", mew=0.3)
-    ax.set_xlabel("spread of starting beliefs\nabout the checker (± w)"); ax.set_ylim(0, 0.25)
-    ax.set_ylabel("split of trust (dip)"); ax.set_title(f"c/g = {c_show:g}", fontsize=6.5)
+    ax.set_xlabel("spread of starting beliefs\nabout the checker ($\\pm w$)"); ax.set_ylim(0, 0.25)
+    ax.set_ylabel("split of trust (dip)"); ax.set_title(f"$c/g$ = {c_show:g}", fontsize=6.5)
     ax = axs[3]; fs.panel_label(ax, letters[3], x=-0.2, y=1.04)
     for i, (m, col, lab) in enumerate([("frac_locked", fs.BLUE, "not checking"), ("frac_ever", fs.GREY, "ever checked")]):
         g = fs.agg_ci(S, "width", m)
         ax.fill_between(g.index, g["mean"] - g["hw"], g["mean"] + g["hw"], color=col, alpha=0.2, lw=0)
         ax.plot(g.index, g["mean"], color=col, ls=fs.DASHES[i + 1], marker=fs.MARKERS[i + 1], ms=2.8, mec="white", mew=0.3,
                 label=lab)
-    ax.set_xlabel("spread of starting beliefs\nabout the checker (± w)"); ax.set_ylim(-0.02, 1.02)
-    ax.set_ylabel("share of agents"); ax.set_title(f"c/g = {c_show:g}", fontsize=6.5)
+    ax.set_xlabel("spread of starting beliefs\nabout the checker ($\\pm w$)"); ax.set_ylim(-0.02, 1.02)
+    ax.set_ylabel("share of agents"); ax.set_title(f"$c/g$ = {c_show:g}", fontsize=6.5)
     ax.legend(fontsize=5.0, loc="upper right", ncol=1, handlelength=2.2, borderaxespad=0.3)
     return axs
 

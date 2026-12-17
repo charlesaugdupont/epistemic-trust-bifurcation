@@ -53,7 +53,7 @@ def model_series(P, measure):
                 (0, 40), [(100 * (1 - J0) / 2, "everyone's starting belief", fs.INK2, True),
                           (100 * (1 - J_TRUE) / 2, "checker's actual error rate", fs.ACTUAL, False)])
     if measure == "trust":
-        return (M, "mean trust in the checker Ĵ", "model: trust in the checker, by audience size", (0, 0.8),
+        return (M, "mean trust in the checker $\\hat J$", "model: trust in the checker, by audience size", (0, 0.8),
                 [(J0, "everyone's starting trust", fs.INK2, False), (J_TRUE, "checker's actual J", fs.ACTUAL, True)])
     if measure == "notuse":
         return (100 * np.array([p["notchk"] for p in P]), "% not using the checker", "model: not using the checker, by audience size",

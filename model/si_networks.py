@@ -42,9 +42,9 @@ def make(data, out, lam=2.0):
             ax.set_aspect(ASPECT, adjustable="box")
             ax.set_xticks([0.1, 0.5, 0.9]); ax.set_yticks([-3, -2, -1, 0])
             ax.set_xticklabels(["0.1", "0.5", "0.9"])
-            ax.set_xlabel("share of fakes φ", fontsize=6.0)                 # both rows (4 Nov feedback)
+            ax.set_xlabel("share of fakes $\\phi$", fontsize=6.0)                 # both rows (4 Nov feedback)
             if j == 0:
-                ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.set_ylabel("relative cost c/g", fontsize=6.0)
+                ax.set_yticklabels(["0.001", "0.01", "0.1", "1"]); ax.set_ylabel("relative cost $c/g$", fontsize=6.0)
                 fs.panel_label(ax, "AB"[i], x=-0.75, y=0.98)
             else:
                 ax.set_yticklabels([])
@@ -69,7 +69,7 @@ def make(data, out, lam=2.0):
     for k, (lab, ymax) in enumerate([("share not checking", 1.0), ("share trapped", 0.8)]):
         ax = axl[k]; fs.panel_label(ax, "CD"[k], x=-0.2, y=1.02)
         ax.set_xscale("log"); ax.set_xlim(8e-4, 1.25); ax.set_xticks([0.001, 0.01, 0.1, 1]); ax.set_xticklabels(["0.001", "0.01", "0.1", "1"])
-        ax.set_ylim(0, ymax); ax.set_xlabel("relative cost c/g"); ax.set_ylabel(lab); ax.set_title("φ = 0.2–0.5", fontsize=6.0)
+        ax.set_ylim(0, ymax); ax.set_xlabel("relative cost $c/g$"); ax.set_ylabel(lab); ax.set_title("$\\phi$ = 0.2–0.5", fontsize=6.0)
     h, l = axl[0].get_legend_handles_labels()
     h.append(Line2D([], [], color=fs.INK2, lw=2.4, alpha=0.3)); l.append("theory (one-agent model)")
     h.append(Patch(facecolor="#e4e2dc", edgecolor="#9a978f", hatch="//////")); l.append("nothing circulates (A, B)")
