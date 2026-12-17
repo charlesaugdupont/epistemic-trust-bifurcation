@@ -249,15 +249,18 @@ reported in the text only, 3 runs). (A) Final trust at c/g = 0.05 for
 four real-world checkers spread over the quality range (5 Nov; groups overlaid at 72% opacity): commercial AI detector
 (R2: TPR 0.80, FPR 0.10, J = 0.70), best fine-tuned open-source detector on in-the-wild media (R5: 0.65, 0.17,
 J = 0.48; Chandra et al. 2025, Table S9), best lab-trained audio deepfake detector on in-the-wild audio (R6: 0.66, 0.34,
-J = 0.32; Müller et al. 2022) and people asked to spot fakes (R4: 0.43, 0.32, J = 0.11). R3 (LLM fact-checker,
+J = 0.32; Müller et al. 2022) and people asked to spot fakes (R4: 0.38, 0.27, J = 0.11; 17 Dec, see below). R3 (LLM fact-checker,
 J = 0.70) and R1 (off-the-shelf detector, J = 0.10) behave like R2 and R4 and are reported in the text (not checking
-0.46 vs 0.45; 0.87 vs 0.86). Not checking at c/g = 0.05: 0.45, 0.51, 0.65, 0.86; split (dip): 0.19, 0.092, 0.028, 0.11.
-With people as the checker nothing circulates in 2 of the 10 runs (excluded; until 5 Nov one such run among 3 was
-averaged in, which gave 0.75).
+0.46 vs 0.45; 0.87 vs 0.84). Not checking at c/g = 0.05: 0.45, 0.51, 0.65, 0.84; split (dip): 0.19, 0.092, 0.028, 0.10.
+People (changed 17 Dec): 55.5% accuracy (Diel et al. 2024, meta-analysis of 56 papers) and 32.6% of items called fake
+when half are fake (Köbis et al. 2021) give TPR 0.38, FPR 0.27 (config.py); the earlier (0.43, 0.32) had no source for
+its split. The 16 people runs were re-run with the same seeds (a re-run of an R2 run matched its stored row exactly);
+items now circulate in all 10 runs at c/g = 0.05 (with the old values nothing circulated in 2 of the 10, which were
+excluded). Old results: data/v3/_before_17dec/.
 (B) Not checking vs checker quality J = TPR − FPR (FPR 0.10): priced out (θ ≥ J, grey) and trapped (orange); the four
 checkers as markers, with faint dashed lines down to the x axis (5 Nov). They do not sit exactly on the curve because
 the curve fixes FPR at 0.10: how a checker errs also matters. The audio detector and people, both with many false
-alarms (FPR 0.34 and 0.32), lose more users than their J alone suggests (0.65 vs 0.55 on the curve; 0.86 vs 0.78).
+alarms (FPR 0.34 and 0.27), lose more users than their J alone suggests (0.65 vs 0.55 on the curve; 0.84 vs 0.78).
 (C) The dip vs J. How to read it: the dip measures how far the trust of the agents who check has moved away from that of
 the agents who never check (who stay at J₀ = 1/3), not how many do not check. It is lowest (0.02) when the checker is
 about as good as people first assume (J ≈ J₀): users' trust then stays near 1/3, although 58% are not checking. It
@@ -783,7 +786,7 @@ so the distribution stops looking bimodal although *more* agents do not check (0
 *Fig. S2.* A: R3 looks like R2 because J is the same; R1 and R4 (J ≈ 0.1) look alike too: most agents who try them
 learn that they are poor and stop (rightly: at that J most are priced out). Now four checkers along J instead. J is
 not everything, though: with the same J, a checker whose errors are false alarms on genuine items loses a few more
-users (the audio detector and people, FPR 0.34 and 0.32, sit above the curve in B).
+users (the audio detector and people, FPR 0.34 and 0.27, sit above the curve in B).
 
 *Fig. S3.* As you read it: in the baseline checking rises between ~20 and ~100 neighbours, the bands of Fig. 1B.
 

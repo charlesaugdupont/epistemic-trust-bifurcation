@@ -58,7 +58,11 @@ BASE = dict(T=2000, burn=1000, rp=1.0, rm=2.0, kscale="mean", gamma=1.0, ptrue_m
             cost_in_payoff=True, **PRIOR_IDENTICAL)
 
 # Reference checkers (see checker_calibration.md): R2 = best commercial AI deepfake detector in the wild (Deepfake-Eval-2024)
-CHECKERS = {"R1": (0.55, 0.45), "R2": (0.80, 0.10), "R3": (0.85, 0.15), "R4": (0.43, 0.32)}
+CHECKERS = {"R1": (0.55, 0.45), "R2": (0.80, 0.10), "R3": (0.85, 0.15), "R4": (0.38, 0.27)}
+# R4 = people asked to spot fakes (changed 17 Dec from (0.43, 0.32), whose split had no source). With as many real as
+# fake items, accuracy a = (TPR + 1 - FPR)/2 and the share of items called fake s = (TPR + FPR)/2, so TPR = s + a - 1/2
+# and FPR = s - a + 1/2. a = 0.555 (meta-analysis of 56 papers, Diel et al. 2024) and s = 0.326 (people answered
+# "authentic" 67.4% of the time when half the videos were deepfakes, Koebis et al. 2021) give (0.38, 0.27), J = 0.11.
 # Added 5 Nov to fill the middle of the quality range (checker_calibration.md, evidence table): R5 = best fine-tuned
 # open-source video detector on in-the-wild media (Chandra et al. 2025, Table S9; J = 0.48); R6 = best lab-trained
 # audio deepfake detector on in-the-wild audio (RawNet2 at its equal-error point, Mueller et al. 2022; J = 0.32)
