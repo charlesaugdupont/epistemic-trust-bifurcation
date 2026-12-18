@@ -30,7 +30,7 @@ def figures(d, o):
     gss = os.path.join(d, "..", "gss", "gss_press_extract.parquet")       # survey extract (gss_press.py), beside data/v3
     return [
         # main text (4 figures)
-        ("fig1", [j("mech_twitter_agents.pkl")], lambda: f1.make(j("mech_twitter_agents.pkl"), t("fig1_model_mechanism.png"))),
+        ("fig1", [j("mech_twitter_agents.pkl"), gss], lambda: f1.make(j("mech_twitter_agents.pkl"), t("fig1_model_mechanism.png"), gss)),
         ("fig2", [j("time_twitter_agents.pkl")],                      # the 4,000-item runs (time_long) when present (6 Nov)
          lambda: f2.make(j("time_long_twitter_agents.pkl") if os.path.exists(j("time_long_twitter_agents.pkl"))
                          else j("time_twitter_agents.pkl"), t("fig2_one_checker_over_time.png"))),

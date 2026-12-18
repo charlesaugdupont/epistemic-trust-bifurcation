@@ -1,9 +1,12 @@
-"""v3 Figure 1: model and mechanism. (A) schematic, (B) the checking threshold against the number of neighbours, with the
-checker's actual quality and everyone's starting trust: priced out / trapped from the start / start checking,
-(C) 60 identical agents (theta = 0.2): belief trajectories, some hit the absorbing barrier (trapped later),
-(D) share not checking by degree for c/g = 0.01, 0.02, 0.05: simulation vs theory (one-agent model).
+"""v3 Figure 1: survey data, model and mechanism. With the survey extract (18 Dec): (A) confidence in the press and in
+television among US adults by decade (General Social Survey; no parties: the model has none), then (B) schematic,
+(C) the checking threshold against the number of neighbours, with the checker's actual quality and everyone's starting
+trust: priced out / trapped from the start / start checking, (D) 60 identical agents (theta = 0.2): belief
+trajectories, some hit the absorbing barrier (trapped later), (E) share not checking by degree for c/g = 0.01, 0.02,
+0.05: simulation vs theory (one-agent model). Without the extract, the old four panels (A-D).
 regions() (decision regions over the item estimate and the trust in the checker) is kept for the SI model description.
-Input: <data>/mech_twitter_agents.pkl (list of (labels, per-agent arrays))."""
+Input: <data>/mech_twitter_agents.pkl (list of (labels, per-agent arrays)) and, optionally, the GSS extract
+(data/gss/gss_press_extract.parquet, made by gss_press.py)."""
 import sys, os, pickle, numpy as np, pandas as pd, matplotlib as mpl
 mpl.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
@@ -201,20 +204,59 @@ def by_degree(ax, mech_pkl, show_max=0.05):
     return A
 
 
-def make(mech_pkl, out):
-    fig = plt.figure(figsize=(fs.W2, 4.3))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 1.15], hspace=0.38, wspace=0.42)
-    ax = fig.add_subplot(gs[0, :]); schematic(ax); fs.panel_label(ax, "A", x=0.0, y=0.98)
+def survey(fig, cell, parquet, decades=(1970, 1980, 1990, 2000, 2010, 2020)):
+    """(A) Confidence in the press and in television among US adults, by decade (General Social Survey 1973-2024).
+    Score = sum over the two items of 0 (hardly any), 1 (only some), 2 (a great deal): 0 = hardly any confidence in
+    either, 4 = a great deal in both. Respondents asked both items; weighted with WTSSPS; whiskers, 95% CIs from the
+    weighted (Kish) sample size, ignoring the clustered design. Parties are left out on purpose: the model has none.
+    From 2021 most interviews were by web (mixed mode), which can shift levels."""
+    d = pd.read_parquet(parquet)
+    d = d[d.conpress.isin([1, 2, 3]) & d.contv.isin([1, 2, 3])].copy()
+    d["score"] = (3 - d.conpress) + (3 - d.contv); d["decade"] = (d.year // 10 * 10).astype(int); d["w"] = d.wtssps
+    sub = cell.subgridspec(1, len(decades), wspace=0.15)
+    axs = []
+    for i, dec in enumerate(decades):
+        g = d[d.decade == dec]; w = g.w.values; tot = w.sum(); neff = tot ** 2 / (w ** 2).sum()
+        p = np.array([w[g.score.values == k].sum() / tot for k in range(5)]); hw = 1.96 * np.sqrt(p * (1 - p) / neff)
+        ax = fig.add_subplot(sub[0, i], sharey=axs[0] if axs else None)
+        ax.bar(range(5), 100 * p, width=0.78, color=fs.INK2, alpha=0.85, lw=0)
+        ax.errorbar(range(5), 100 * p, yerr=100 * hw, fmt="none", ecolor=fs.INK, elinewidth=0.6, capsize=0)
+        ax.set_xticks(range(5)); ax.set_xticklabels(["0", "", "2", "", "4"]); ax.set_xlim(-0.6, 4.6)
+        yrs = g.year.astype(int)
+        ax.set_title(f"{yrs.min()}\u2013{yrs.max()}", fontsize=5.8, color=fs.INK2, pad=2)
+        if i:
+            ax.tick_params(labelleft=False)
+        else:
+            ax.set_ylabel("% of US adults")
+        axs.append(ax)
+    axs[0].set_ylim(0, 48); axs[0].set_yticks([0, 20, 40])
+    axs[2].set_xlabel("confidence in the press and in television: 0, hardly any in either; 4, a great deal in both",
+                      fontsize=6.2, x=1.08)
+    return axs
+
+
+def make(mech_pkl, out, gss=None):
+    """Figure 1. With `gss` (the GSS extract), panel A shows the survey and the model panels become B-E."""
+    if gss:
+        fig = plt.figure(figsize=(fs.W2, 5.55))
+        gs = fig.add_gridspec(3, 3, height_ratios=[0.62, 1.0, 1.15], hspace=0.42, wspace=0.42)
+        axs = survey(fig, gs[0, :], gss); fs.panel_label(axs[0], "A", x=-0.62, y=1.06)
+        rows, L = (1, 2), "BCDE"
+    else:
+        fig = plt.figure(figsize=(fs.W2, 4.3))
+        gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 1.15], hspace=0.38, wspace=0.42)
+        rows, L = (0, 1), "ABCD"
+    ax = fig.add_subplot(gs[rows[0], :]); schematic(ax); fs.panel_label(ax, L[0], x=0.0, y=0.98)
     runs = [r for r in load_runs(mech_pkl) if abs(r["cost"] - 0.05) < 1e-9]
     th = np.concatenate([r["theta"] for r in runs]); Jt = T_TRUE - F_TRUE
     shares = [(th >= Jt).mean(), ((th >= 1 / 3) & (th < Jt)).mean(), (th < 1 / 3).mean()]
-    ax = fig.add_subplot(gs[1, 0]); thresholds(ax, float(np.mean(runs[0]["deg"])), shares); fs.panel_label(ax, "B")
+    ax = fig.add_subplot(gs[rows[1], 0]); thresholds(ax, float(np.mean(runs[0]["deg"])), shares); fs.panel_label(ax, L[1])
     q = np.mean([r["q"] for r in runs])
-    ax = fig.add_subplot(gs[1, 1]); trajectories(ax, q=q, kbar=float(np.mean(runs[0]["deg"]))); fs.panel_label(ax, "C")
-    ax = fig.add_subplot(gs[1, 2]); by_degree(ax, mech_pkl); fs.panel_label(ax, "D")
+    ax = fig.add_subplot(gs[rows[1], 1]); trajectories(ax, q=q, kbar=float(np.mean(runs[0]["deg"]))); fs.panel_label(ax, L[2])
+    ax = fig.add_subplot(gs[rows[1], 2]); by_degree(ax, mech_pkl); fs.panel_label(ax, L[3])
     fig.canvas.draw(); check_boxes(fig)
     fig.savefig(out, bbox_inches="tight"); print("saved", out)
 
 
 if __name__ == "__main__":
-    make(sys.argv[1], sys.argv[2])
+    make(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
