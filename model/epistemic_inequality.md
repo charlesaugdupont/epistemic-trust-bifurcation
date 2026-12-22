@@ -104,14 +104,13 @@ In the main case, the ex-ante shares are determined by the empirical degree
 distribution \(F_k\):
 
 \[
-P_{\mathrm{priced}}=1-F_k(k_J),\qquad
+P_{\mathrm{priced}}=F_k(k_J),\qquad
 P_{\mathrm{viable,\ inactive}}=F_k(k_{J_0})-F_k(k_J),
 \]
 
 \[
-P_{\mathrm{initially\ eligible}}=F_k(k_{J_0}),
-\]
-
+P_{\mathrm{initially\ eligible}}=1-F_k(k_{J_0}),
+ 
 where \(k_x=\bar k[c(1/g+1/\ell)/x]^{1/\gamma}\), with boundary cases
 handled by the distribution's support. With separate exponents the threshold
 need not be a single power law, but the same shares follow by evaluating the
