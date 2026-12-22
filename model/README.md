@@ -40,6 +40,7 @@ git history (commit `96220d5`). `engine.run()` still reproduces v1 with its v1 s
 |---|---|
 | `figstyle.py` | Shared style, colours, widths and CI helpers |
 | `fig_ex_ante_sensitivity.py` | Three-panel map of the priced-out, viable-but-inactive and initially eligible shares across gain/loss audience exponents. |
+| `fig_twitter_exponent_sweep.py` | Four-panel heatmap of the completed Twitter gain/loss exponent sweep: degree–fake-share correlation, trust dip, trust MSE and Sen welfare. |
 | `fig_mechanism.py` | Fig. 1, mechanism and threshold |
 | `fig_one_checker.py` | Fig. 2, one checker over time |
 | `fig_two_checkers.py` | Fig. 3, two checkers |
@@ -95,6 +96,22 @@ learn the truth), `gamma_loss` (separate loss stake), `tpr_sched` / `fpr_sched` 
 `int_start` / `int_end` / `int_mult` / `int_target` (temporary cost cut), `all_senders` (update the record of every
 neighbour who shared an item). v1 switches: `ptrue_mode=0`, `seed_mode=0`, `prior_mode=0`, `kscale="none"`,
 `cost_in_payoff=False`.
+
+## Twitter exponent-sweep results
+
+The 160-run Twitter sweep (10 replicates for each of 16 gain/loss exponent
+pairs) is documented in [the results note](../docs/twitter_exponent_sweep_results.md).
+The accompanying figure can be regenerated from the summary CSV:
+
+```bash
+python fig_twitter_exponent_sweep.py \
+  ../data/epistemic_inequality_twitter/summary.csv \
+  ../figures/paper_v3/fig_twitter_exponent_sweep.png
+```
+
+The plotting script reports the unscaled Hartigan dip (the simulation summary
+stores four times the dip), and labels each heatmap cell with its across-run
+mean. Confidence half-widths are retained in the results CSV and results note.
 
 ## Epistemic-inequality extension
 
