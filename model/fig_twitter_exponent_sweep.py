@@ -106,8 +106,8 @@ def make(summary_csv, out_path):
 
     fig, axes = plt.subplots(2, 2, figsize=(fs.W2, 9.8 * fs.CM))
     fig.subplots_adjust(
-        left=0.085, right=0.965, top=0.91, bottom=0.18,
-        hspace=0.48, wspace=0.46,
+        left=0.085, right=0.965, top=0.88, bottom=0.25,
+        hspace=0.62, wspace=0.46,
     )
 
     for ax, panel in zip(axes.flat, PANELS):
@@ -143,13 +143,11 @@ def make(summary_csv, out_path):
         ax.set_yticklabels([f"{x:g}" for x in gains])
         ax.set_xlabel(r"loss-stake exponent $\gamma_\ell$")
         ax.set_ylabel(r"gain-stake exponent $\gamma_g$")
-        ax.set_title(panel["title"], fontsize=7.5, pad=4)
-        ax.text(
-            0.5, 1.015, panel["subtitle"],
-            transform=ax.transAxes, ha="center", va="bottom",
-            fontsize=5.7, color=fs.INK2,
+        ax.set_title(
+            panel["title"] + "\\n" + panel["subtitle"],
+            fontsize=7.0, pad=7, linespacing=1.3, color=fs.INK,
         )
-        fs.panel_label(ax, panel["letter"], x=-0.13, y=1.025)
+        fs.panel_label(ax, panel["letter"], x=-0.13, y=1.035)
         ax.tick_params(axis="both", length=0, pad=2)
 
         for i in range(len(gains)):
@@ -204,7 +202,7 @@ def make(summary_csv, out_path):
     ]
     fig.legend(
         handles=legend_handles, loc="lower center",
-        bbox_to_anchor=(0.5, 0.095), ncol=2,
+        bbox_to_anchor=(0.5, 0.135), ncol=2,
         frameon=False, fontsize=6.0,
     )
     fig.text(
