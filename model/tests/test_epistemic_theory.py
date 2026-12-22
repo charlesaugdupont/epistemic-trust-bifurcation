@@ -9,10 +9,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from epistemic_theory import (
     checking_threshold, classify_thresholds, critical_truth_probability,
     max_net_checking_advantage, population_shares, relative_stakes,
-    threshold_from_degree, trust_diagnostics,
+    threshold_from_degree, trust_diagnostics, ex_ante_sensitivity,
 )
 from trapmodel import p_trap
 from prepare_twitter_network import reciprocal_largest_component, write_edge_csv
+from ex_ante_sensitivity import degree_sequence_from_edges
 
 
 class CheckingThresholdTests(unittest.TestCase):
@@ -165,6 +166,53 @@ class TwitterNetworkPreparationTests(unittest.TestCase):
                 out.read_text(encoding="utf-8").splitlines(),
                 ["id_1,id_2", "A,B", "A,C"],
             )
+
+
+class ExAnteSensitivityTests(unittest.TestCase):
+    def test_group_shares_partition_degree_sequence(self):
+        rows = ex_ante_sensitivity(
+            [5, 10, 20, 40],
+            gain_exponents=(0.0, 1.0),
+            loss_exponents=(0.0,),
+            cost=0.3,
+            gain=1.0,
+            loss=2.0,
+            true_quality=0.7,
+            initial_trust=1.0 / 3.0,
+        )
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual(row["n_agents"], 4)
+            self.assertEqual(
+                row["priced_out_and_initially_inactive_n"]
+                + row["viable_but_initially_inactive_n"]
+                + row["initially_eligible_and_viable_n"]
+                + row["initially_eligible_but_not_viable_n"],
+                4,
+            )
+            self.assertAlmostEqual(
+                row["priced_out_and_initially_inactive_share"]
+                + row["viable_but_initially_inactive_share"]
+                + row["initially_eligible_and_viable_share"]
+                + row["initially_eligible_but_not_viable_share"],
+                1.0,
+            )
+        asymmetric = rows[1]
+        self.assertEqual(asymmetric["priced_out_and_initially_inactive_n"], 2)
+        self.assertEqual(asymmetric["viable_but_initially_inactive_n"], 1)
+        self.assertEqual(asymmetric["initially_eligible_and_viable_n"], 1)
+
+    def test_degree_sequence_reader_from_edge_csv(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "edges.csv"
+            path.write_text(
+                "id_1,id_2\nA,B\nA,C\nB,C\nC,D\n",
+                encoding="utf-8",
+            )
+            degree, edges = degree_sequence_from_edges(path)
+            self.assertEqual(edges, 4)
+            np.testing.assert_array_equal(degree, [1, 2, 2, 3])
 
 
 if __name__ == "__main__":
