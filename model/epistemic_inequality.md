@@ -73,7 +73,8 @@ jointly, rather than varying one exponent at a time.
 ## 2. A threshold proposition and a finite-sample learning trap
 
 **Proposition 1 (existence of a profitable checking region).** Suppose the
-gain and loss stakes \(A_i=g s_i^g\) and \(B_i=\ell s_i^\ell\) are positive.
+gain and loss stakes \(A_i=g s_i^g\) and \(B_i=\ell s_i^\ell\) are positive,
+and perceived rates satisfy \(0\leq\hat t_i,\hat f_i\leq1\).
 For any checking cost \(c\geq0\), there is a non-empty open interval of item
 beliefs \(p\in(0,1)\) for which checking strictly dominates both sharing and
 discarding if and only if
@@ -140,7 +141,7 @@ sampling process is stationary. In the network model, the share of fake items
 among checked observations is endogenous; trapmodel.py uses an i.i.d. sequence with fixed \(q\)
 as a tractable approximation and is compared with network simulation.
 
-## 2. Ex-ante population groups
+## 3. Ex-ante population groups
 
 Let \(J\) be the checker's true informativeness and \(J_{i0}\) the initial
 perceived informativeness of agent \(i\). Under the main paper's ordering
@@ -187,7 +188,7 @@ handled by the distribution's support. With separate exponents the threshold
 need not be a single power law, but the same shares follow by evaluating the
 threshold at each observed degree.
 
-## 3. What is measured
+## 4. What is measured
 
 The analytical module reports:
 - ex-ante threshold-group shares (including the initially active but
@@ -207,7 +208,7 @@ created by low starting trust, and (iii) dynamic abandonment after adverse
 experience. It also separates trust inequality from trust miscalibration:
 a population can be uniformly miscalibrated or unequally calibrated.
 
-## 4. Reproducible computational experiment
+## 5. Reproducible computational experiment
 
 Run unit tests:
 
@@ -239,7 +240,7 @@ replicate-level output; the summary CSV contains means, standard deviations
 and Student-\(t\) 95% confidence half-widths. Existing one-dimensional
 penalty and stakes experiments remain unchanged.
 
-## 5. Scope and interpretation
+## 6. Scope and interpretation
 
 This extension does not alter the published simulation engine or its
 baseline results. It adds analytical functions that mirror the engine and a
