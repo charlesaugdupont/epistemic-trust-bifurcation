@@ -243,6 +243,17 @@ penalty and stakes experiments remain unchanged.
 
 ## 6. Scope and interpretation
 
+**What is unequal in the baseline model.** With the default `feedback=1`,
+every agent reached by an item learns whether that item was genuine or fake
+and updates its belief about the base rate (and the first sender's record).
+Only agents who pay to check update their beliefs about the checker's TPR and
+FPR. The baseline therefore models unequal opportunities to use a verifier
+and to learn its reliability; it does **not** assume that reached non-checkers
+are denied the ground truth of the items they encounter. The phrase
+"epistemic inequality" should be used in that narrower, explicit sense unless
+a separate partial-feedback or information-access mechanism is introduced.
+
+
 This extension does not alter the published simulation engine or its
 baseline results. It adds analytical functions that mirror the engine and a
 reproducible joint sensitivity design. Each run checks that the independently
