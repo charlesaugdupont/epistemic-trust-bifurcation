@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - epistemic-inequality-theory
+  workflow_dispatch:
   pull_request:
     paths:
       - "model/epistemic_theory.py"
@@ -27,7 +28,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
 
       - name: Install model dependencies
         run: |
@@ -41,7 +41,7 @@ jobs:
         run: |
           python model/epistemic_inequality_experiments.py \
             --network hk --N 300 --reps 2 --T 300 --burn 150 \
-            --gain-exponents 0,0.5,1 --loss-exponents 0,0.5,1 \
+            --gain-exponents 0,0.5,1,1.5 --loss-exponents 0,0.5,1,1.5 \
             --out /tmp/epistemic-inequality-smoke
 
       - name: Verify integration outputs
@@ -52,12 +52,12 @@ jobs:
           out = Path("/tmp/epistemic-inequality-smoke")
           runs = pd.read_csv(out / "runs.csv")
           summary = pd.read_csv(out / "summary.csv")
-          assert len(runs) == 18, len(runs)
-          assert len(summary) == 9, len(summary)
+          assert len(runs) == 32, len(runs)
+          assert len(summary) == 16, len(summary)
           assert runs["theta_formula_max_abs_error"].max() < 1e-10
           assert runs["trust_mse"].notna().all()
           assert runs["frac_priced_out_and_initially_inactive"].between(0, 1).all()
           assert runs["frac_viable_but_initially_inactive"].between(0, 1).all()
           assert runs["frac_initially_eligible_and_viable"].between(0, 1).all()
-          print(f"Validated {len(runs)} simulation runs across {len(summary)} exponent pairs.")
+          print(f"Validated {len(runs)} simulation runs across {len(summary)} gain/loss exponent pairs.")
           PY
