@@ -10,6 +10,8 @@ on:
       - "model/epistemic_theory.py"
       - "model/ex_ante_sensitivity.py"
       - "model/epistemic_inequality_experiments.py"
+      - "model/fig_twitter_exponent_sweep.py"
+      - "docs/twitter_exponent_sweep_results.md"
       - "model/epistemic_inequality.md"
       - "model/prepare_twitter_network.py"
       - "model/tests/**"
