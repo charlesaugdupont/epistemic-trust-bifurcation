@@ -187,3 +187,72 @@ def trust_diagnostics(trust, true_quality):
         "trust_underestimate_share": float(np.mean(error < 0)),
         "trust_overestimate_share": float(np.mean(error > 0)),
     }
+
+
+def ex_ante_sensitivity(
+    degree,
+    gain_exponents=(0.0, 0.5, 1.0, 1.5),
+    loss_exponents=(0.0, 0.5, 1.0, 1.5),
+    cost=0.05,
+    gain=1.0,
+    loss=2.0,
+    true_quality=0.70,
+    initial_trust=1.0 / 3.0,
+):
+    """Tabulate deterministic ex-ante groups over audience-exponent pairs.
+
+    This is a degree-sequence calculation, not an agent-based simulation.
+    The gain and loss stakes use their respective powers of degree divided
+    by mean degree, as in engine.run(kscale='mean'). Returns one dictionary
+    per exponent pair, with counts, population shares, threshold range, and
+    observed integer degree ranges for each group.
+    """
+    k = np.asarray(degree, dtype=float)
+    if k.ndim != 1 or k.size == 0:
+        raise ValueError("degree must be a non-empty one-dimensional array")
+    if not np.all(np.isfinite(k)) or np.any(k < 0):
+        raise ValueError("degree must contain finite, non-negative values")
+    if not np.isfinite(true_quality) or not np.isfinite(initial_trust):
+        raise ValueError("true_quality and initial_trust must be finite")
+    if not gain_exponents or not loss_exponents:
+        raise ValueError("provide at least one exponent in each dimension")
+
+    rows = []
+    n = int(k.size)
+    mean_k = float(k.mean())
+    group_names = (
+        "priced_out_and_initially_inactive",
+        "viable_but_initially_inactive",
+        "initially_eligible_and_viable",
+        "initially_eligible_but_not_viable",
+    )
+    for gg in gain_exponents:
+        for gl in loss_exponents:
+            threshold = threshold_from_degree(
+                k, cost, gain, loss,
+                gain_exponent=float(gg),
+                loss_exponent=float(gl),
+                normalize=True,
+                mean_degree=mean_k,
+            )
+            masks = classify_thresholds(threshold, true_quality, initial_trust)
+            row = {
+                "gamma_gain": float(gg),
+                "gamma_loss": float(gl),
+                "n_agents": n,
+                "mean_degree": mean_k,
+                "theta_min": float(np.min(threshold)),
+                "theta_max": float(np.max(threshold)),
+            }
+            for name in group_names:
+                values = k[masks[name]]
+                row[f"{name}_n"] = int(values.size)
+                row[f"{name}_share"] = float(values.size / n)
+                row[f"{name}_min_degree"] = (
+                    float(values.min()) if values.size else np.nan
+                )
+                row[f"{name}_max_degree"] = (
+                    float(values.max()) if values.size else np.nan
+                )
+            rows.append(row)
+    return rows
