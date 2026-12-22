@@ -14,6 +14,7 @@ from epistemic_theory import (
 from trapmodel import p_trap
 from prepare_twitter_network import reciprocal_largest_component, write_edge_csv
 from ex_ante_sensitivity import degree_sequence_from_edges
+from epistemic_inequality_experiments import _run_settings, run_experiment
 
 
 class CheckingThresholdTests(unittest.TestCase):
@@ -213,6 +214,60 @@ class ExAnteSensitivityTests(unittest.TestCase):
             degree, edges = degree_sequence_from_edges(path)
             self.assertEqual(edges, 4)
             np.testing.assert_array_equal(degree, [1, 2, 2, 3])
+
+
+class ExperimentResumeTests(unittest.TestCase):
+    def _args(self, out, **overrides):
+        from types import SimpleNamespace
+        values = dict(
+            network="hk", N=100, m=3, p_tri=0.5,
+            T=100, burn=50, phi=0.3, cost=0.05, gain=1.0, loss=2.0,
+            tpr=0.80, fpr=0.10, gain_exponents=(1.0,),
+            loss_exponents=(1.0,), reps=1, seed0=1234,
+            out=str(out), resume=True, checkpoint_every=1,
+        )
+        values.update(overrides)
+        return SimpleNamespace(**values)
+
+    def test_resume_skips_completed_replicate(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self._args(tmp)
+            out = Path(tmp)
+            settings = _run_settings(args)
+            (out / "run_manifest.json").write_text(
+                json.dumps(settings), encoding="utf-8"
+            )
+            pd.DataFrame([{
+                "network": "hk", "gamma_gain": 1.0, "gamma_loss": 1.0,
+                "rep": 0, "seed": 1234,
+            }]).to_csv(out / "runs.csv", index=False)
+
+            with patch(
+                "epistemic_inequality_experiments._one_run",
+                side_effect=AssertionError("completed replicate was rerun"),
+            ):
+                raw, summary = run_experiment(args)
+
+            self.assertEqual(len(raw), 1)
+            self.assertEqual(int(summary.iloc[0]["n_reps"]), 1)
+            self.assertTrue((out / "summary.csv").is_file())
+
+    def test_resume_refuses_parameter_mismatch(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self._args(tmp)
+            (Path(tmp) / "run_manifest.json").write_text(
+                json.dumps(_run_settings(args)), encoding="utf-8"
+            )
+            changed = self._args(tmp, cost=0.10)
+            with self.assertRaisesRegex(ValueError, "do not match"):
+                run_experiment(changed)
 
 
 if __name__ == "__main__":
