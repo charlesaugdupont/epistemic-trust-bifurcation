@@ -41,6 +41,7 @@ class CheckingThresholdTests(unittest.TestCase):
         )
         expected = 0.05 * (1 / gain_stake + 1 / (2 * loss_stake))
         np.testing.assert_allclose(threshold, expected)
+        self.assertTrue(np.all(np.diff(threshold) < 0))
 
     def test_exponent_zero_is_constant_stake(self):
         gain_stake, loss_stake = relative_stakes(
