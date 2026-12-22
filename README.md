@@ -131,6 +131,16 @@ It asserts **14,128 nodes and 1,783,370 edges** before writing the CSV. Do not u
 archive's prebuilt `follower_network.gml`: that graph has undergone a separate 10,000-node
 k-core and random edge-sampling filter and does not reproduce this model's input.
 
+After rebuilding the edge list, reproduce the deterministic, pre-simulation audience-exponent table:
+
+```bash
+python model/ex_ante_sensitivity.py \\
+  --edges data/networks/twitter_simsom/derived/edges.csv \\
+  --out data/ex_ante_exponent_sensitivity.csv
+```
+
+This evaluates the analytical checking threshold over each node's observed degree; it does not run cascades or update trust.
+
 Edge lists are CSV files with the header `id_1,id_2`: undirected, de-duplicated, without self-loops, and restricted to
 the largest connected component. The scripts below make the rewired Twitter network (Fig. S8) from the main one and
 the random networks of Fig. S11 from scratch; Holme–Kim networks are generated on the fly. On first use, the code caches each
