@@ -100,6 +100,20 @@ None should be used as a substitute for the others.
 
 ## Computation needed before making the broader claim
 
+The existing one-dimensional stakes comparison identifies an important
+specification tension that the joint sweep should address. In the baseline
+(both stakes proportional to audience), the model's Spearman correlation
+between audience size and fake share is -0.65, while the corresponding data
+benchmark is +0.36. Making the penalty for a fake constant while retaining an
+audience-proportional gain moves the model correlation to +0.40, but the
+one-checker trust dip falls from 0.188 to 0.149. The two-checker split remains
+(the clear-favourite share is 0.70 under a constant penalty). Making both
+stakes constant nearly removes the one-checker split (dip 0.008), even though
+the two-checker result remains. These are existing computational results,
+not empirical validation. They motivate varying gain and loss exponents
+jointly: the key question is whether more realistic degree–fake-sharing
+association can coexist with persistent one-checker trust inequality.
+
 The new joint exponent experiment should first be run on the Twitter network
 with the repository's original settings and a sufficiently replicated design.
 The main comparison is not just whether the dip remains positive: it is
