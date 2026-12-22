@@ -39,6 +39,7 @@ git history (commit `96220d5`). `engine.run()` still reproduces v1 with its v1 s
 | File | Figure |
 |---|---|
 | `figstyle.py` | Shared style, colours, widths and CI helpers |
+| `fig_ex_ante_sensitivity.py` | Three-panel map of the priced-out, viable-but-inactive and initially eligible shares across gain/loss audience exponents. |
 | `fig_mechanism.py` | Fig. 1, mechanism and threshold |
 | `fig_one_checker.py` | Fig. 2, one checker over time |
 | `fig_two_checkers.py` | Fig. 3, two checkers |
