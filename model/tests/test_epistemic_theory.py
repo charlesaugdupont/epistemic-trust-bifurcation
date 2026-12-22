@@ -12,6 +12,7 @@ from epistemic_theory import (
     threshold_from_degree, trust_diagnostics,
 )
 from trapmodel import p_trap
+from prepare_twitter_network import reciprocal_largest_component, write_edge_csv
 
 
 class CheckingThresholdTests(unittest.TestCase):
@@ -130,6 +131,39 @@ class FirstPassageTrapTests(unittest.TestCase):
         )[0]
         self.assertGreater(probability, 0.0)
 
+
+
+class TwitterNetworkPreparationTests(unittest.TestCase):
+    def test_reciprocal_largest_component_filters_correctly(self):
+        measure_ids = ["A", "B", "C", "D", "E", "F"]
+        adjacency = {
+            "A": ["A", "B", "C"],
+            "B": ["A", "C"],
+            "C": ["A", "B", "D"],  # C->D is not reciprocated
+            "D": ["E"],
+            "E": ["D"],
+            "F": [],
+            "X": ["A"],  # present in adjacency only; must be excluded
+        }
+        nodes, edges, diag = reciprocal_largest_component(measure_ids, adjacency)
+        self.assertEqual(nodes, ["A", "B", "C"])
+        self.assertEqual(edges, [("A", "B"), ("A", "C"), ("B", "C")])
+        self.assertEqual(diag["eligible_nodes"], 6)
+        self.assertEqual(diag["restricted_directed_arcs"], 8)
+        self.assertEqual(diag["mutual_edges_all_components"], 4)
+        self.assertEqual(diag["mutual_components"], 3)
+        self.assertEqual(diag["largest_component_nodes"], 3)
+        self.assertEqual(diag["largest_component_edges"], 3)
+
+    def test_edge_csv_has_engine_schema_and_sorted_edges(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "nested" / "edges.csv"
+            write_edge_csv([("A", "B"), ("A", "C")], out)
+            self.assertEqual(
+                out.read_text(encoding="utf-8").splitlines(),
+                ["id_1,id_2", "A,B", "A,C"],
+            )
 
 
 if __name__ == "__main__":
