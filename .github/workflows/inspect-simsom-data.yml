@@ -1,0 +1,42 @@
+name: Inspect pinned SimSoM replication archive
+
+on:
+  push:
+    branches:
+      - epistemic-inequality-theory
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and inspect pinned archive
+        run: |
+          python - <<'PY'
+          import hashlib
+          import urllib.request
+          import zipfile
+          from pathlib import Path
+
+          url = (
+              "https://raw.githubusercontent.com/osome-iu/SimSoM/"
+              "86fd92e042893de80b0f841d8a5afbe60d9672ba/data/data.zip"
+          )
+          path = Path("/tmp/simsom-data.zip")
+          digest = hashlib.sha256()
+          with urllib.request.urlopen(url, timeout=90) as response, path.open("wb") as out:
+              while True:
+                  chunk = response.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  digest.update(chunk)
+                  out.write(chunk)
+
+          print(f"archive_bytes={path.stat().st_size}")
+          print(f"archive_sha256={digest.hexdigest()}")
+          with zipfile.ZipFile(path) as archive:
+              for item in archive.infolist():
+                  print(f"{item.file_size:>12}  {item.filename}")
+          PY
