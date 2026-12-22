@@ -3,7 +3,7 @@
 Input is summary.csv from epistemic_inequality_experiments.py. The figure
 shows four distinct outcomes: degree/fake-share association, trust
 multimodality, trust calibration, and model welfare. Each cell is annotated
-with its across-replicate mean and 95% Student-t confidence half-width.
+with its across-replicate mean; confidence half-widths are reported in the companion results table.
 
 Usage:
     python fig_twitter_exponent_sweep.py data/epistemic_inequality_twitter/summary.csv \\
