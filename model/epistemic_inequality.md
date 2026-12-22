@@ -189,6 +189,31 @@ handled by the distribution's support. With separate exponents the threshold
 need not be a single power law, but the same shares follow by evaluating the
 threshold at each observed degree.
 
+With distinct non-negative audience exponents, the threshold is
+
+\[
+\theta(k)=\frac{c}{g}(k/\bar k)^{-\gamma_g}
++\frac{c}{\ell}(k/\bar k)^{-\gamma_\ell}.
+\]
+
+For \(c>0\), this function is non-increasing in \(k\), and strictly decreasing
+whenever at least one exponent is positive:
+
+\[
+\frac{d\theta}{dk}
+=-\frac{c\gamma_g}{g\bar k}(k/\bar k)^{-\gamma_g-1}
+-\frac{c\gamma_\ell}{\ell\bar k}(k/\bar k)^{-\gamma_\ell-1}<0.
+\]
+
+Thus each non-degenerate ex-ante boundary \(x\in\{J_0,J\}\) has at most one
+critical degree \(k_x\), defined by \(\theta(k_x)=x\). The same CDF group-share
+formulas apply, with the appropriate boundary cases when \(x\) lies outside
+the range of \(\theta(k)\) on the observed degree support. If both exponents
+are zero, \(\theta(k)\) is constant and the ex-ante partition is all-or-none
+at each threshold comparison. This monotonicity explains why the ex-ante
+classes remain ordered by audience size even when gains and penalties scale
+differently.
+
 **Exact Twitter-network baseline.** Applying the default parameters to
 the reconstructed 14,128-node network (mean degree 252.4589) gives
 \(k_J=27.05\) and \(k_{J_0}=56.80\). The ex-ante partition is 4,240
