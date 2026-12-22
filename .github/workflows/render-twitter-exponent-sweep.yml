@@ -1,0 +1,95 @@
+name: Render Twitter exponent-sweep results
+
+on:
+  push:
+    branches:
+      - epistemic-inequality-theory
+    paths:
+      - "model/fig_twitter_exponent_sweep.py"
+      - "docs/twitter_exponent_sweep_results.md"
+      - ".github/workflows/render-twitter-exponent-sweep.yml"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  render-results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install plotting dependencies
+        run: python -m pip install numpy pandas matplotlib
+
+      - name: Download completed 160-run Twitter sweep
+        uses: actions/download-artifact@v4
+        with:
+          name: twitter-audience-incentive-sweep-10reps
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: charlesaugdupont/epistemic-trust-bifurcation
+          run-id: 51037883373
+          path: artifacts/source
+
+      - name: Inspect source artifact and render figure files
+        run: |
+          find artifacts/source -maxdepth 3 -type f -print
+          python model/fig_twitter_exponent_sweep.py \
+            artifacts/source/epistemic_inequality_twitter/summary.csv \
+            artifacts/figures/fig_twitter_exponent_sweep.png
+          python model/fig_twitter_exponent_sweep.py \
+            artifacts/source/epistemic_inequality_twitter/summary.csv \
+            artifacts/figures/fig_twitter_exponent_sweep.pdf
+
+      - name: Write selected replicate-summary CSV
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          source = Path("artifacts/source/epistemic_inequality_twitter/summary.csv")
+          data = pd.read_csv(source).sort_values(["gamma_gain", "gamma_loss"])
+          columns = {
+              "gain_exponent": "gamma_gain",
+              "loss_exponent": "gamma_loss",
+              "n_reps": "n_reps",
+              "rho_mean": "rho_deg_fakeshare_mean",
+              "rho_ci95_halfwidth": "rho_deg_fakeshare_ci95_halfwidth",
+              "dip_mean": "dip4_mean",
+              "dip_ci95_halfwidth": "dip4_ci95_halfwidth",
+              "trust_sd_mean": "trust_sd_mean",
+              "trust_sd_ci95_halfwidth": "trust_sd_ci95_halfwidth",
+              "trust_mse_mean": "trust_mse_mean",
+              "trust_mse_ci95_halfwidth": "trust_mse_ci95_halfwidth",
+              "reach_gap_mean": "delta_mean",
+              "reach_gap_ci95_halfwidth": "delta_ci95_halfwidth",
+              "sen_welfare_mean": "welfare_sen_mean",
+              "sen_welfare_ci95_halfwidth": "welfare_sen_ci95_halfwidth",
+              "ever_checked_mean": "frac_ever_mean",
+              "trapped_mean": "frac_trapped_mean",
+              "checked_then_stopped_mean": "frac_burned_mean",
+              "priced_out_share": "frac_priced_out_and_initially_inactive_mean",
+              "viable_initially_inactive_share": "frac_viable_but_initially_inactive_mean",
+              "initially_eligible_share": "frac_initially_eligible_and_viable_mean",
+          }
+          result = data[list(columns.values())].rename(columns={v: k for k, v in columns.items()})
+          result["dip_mean"] /= 4
+          result["dip_ci95_halfwidth"] /= 4
+          out = Path("artifacts/figures/twitter_exponent_sweep_selected_results.csv")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          result.to_csv(out, index=False, float_format="%.8f")
+          print(f"Wrote {out} ({len(result)} exponent pairs).")
+          PY
+
+      - name: Upload figures and selected results
+        uses: actions/upload-artifact@v4
+        with:
+          name: twitter-exponent-sweep-figures-and-selected-results
+          path: artifacts/figures/
+          retention-days: 30
