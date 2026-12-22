@@ -7,6 +7,8 @@ on:
     paths:
       - "model/prepare_twitter_network.py"
       - "model/ex_ante_sensitivity.py"
+      - "model/fig_ex_ante_sensitivity.py"
+      - "model/figstyle.py"
       - "model/epistemic_theory.py"
       - ".github/workflows/rebuild-twitter-network.yml"
   workflow_dispatch:
@@ -129,6 +131,15 @@ jobs:
             --edges data/networks/twitter_simsom/derived/edges.csv \
             --out data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.csv
 
+      - name: Render ex-ante sensitivity figure
+        run: |
+          python model/fig_ex_ante_sensitivity.py \
+            data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.csv \
+            data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.png
+          python model/fig_ex_ante_sensitivity.py \
+            data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.csv \
+            data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.pdf
+
       - name: Upload reproducible network artifact
         uses: actions/upload-artifact@v4
         with:
@@ -137,4 +148,6 @@ jobs:
             data/networks/twitter_simsom/derived/edges.csv
             data/networks/twitter_simsom/derived/network_manifest.json
             data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.csv
+            data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.png
+            data/networks/twitter_simsom/derived/ex_ante_exponent_sensitivity.pdf
           retention-days: 14
