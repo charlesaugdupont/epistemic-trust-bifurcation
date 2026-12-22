@@ -12,13 +12,15 @@ jobs:
   inspect-archive:
     runs-on: ubuntu-latest
     steps:
-      - name: Download and inspect pinned archive
+      - name: Download and inspect pinned archive and candidate network
         run: |
+          python -m pip install networkx
           python - <<'PY'
           import hashlib
           import urllib.request
           import zipfile
           from pathlib import Path
+          import networkx as nx
 
           url = (
               "https://raw.githubusercontent.com/osome-iu/SimSoM/"
@@ -39,4 +41,25 @@ jobs:
           with zipfile.ZipFile(path) as archive:
               for item in archive.infolist():
                   print(f"{item.file_size:>12}  {item.filename}")
+              gml_path = Path("/tmp/follower_network.gml")
+              gml_path.write_bytes(archive.read("data/follower_network.gml"))
+
+          G = nx.read_gml(gml_path)
+          print(f"gml_directed={G.is_directed()}")
+          print(f"gml_nodes={G.number_of_nodes()}")
+          print(f"gml_edges={G.number_of_edges()}")
+          if G.is_directed():
+              mutual_edges = [(u, v) for u, v in G.edges if G.has_edge(v, u) and str(u) < str(v)]
+          else:
+              mutual_edges = list(G.edges)
+          M = nx.Graph()
+          M.add_edges_from(mutual_edges)
+          print(f"mutual_nodes={M.number_of_nodes()}")
+          print(f"mutual_edges={M.number_of_edges()}")
+          if M.number_of_nodes():
+              lcc_nodes = max(nx.connected_components(M), key=len)
+              L = M.subgraph(lcc_nodes).copy()
+              print(f"mutual_lcc_nodes={L.number_of_nodes()}")
+              print(f"mutual_lcc_edges={L.number_of_edges()}")
+              print(f"mutual_lcc_mean_degree={sum(dict(L.degree()).values()) / L.number_of_nodes():.8f}")
           PY
