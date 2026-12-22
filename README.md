@@ -115,7 +115,12 @@ To reproduce the Twitter edge list exactly, download the **raw** SimSoM archive 
 ```bash
 mkdir -p data/simsom
 curl -L https://raw.githubusercontent.com/osome-iu/SimSoM/86fd92e042893de80b0f841d8a5afbe60d9672ba/data/data.zip -o data/simsom/data.zip
-echo "2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a  data/simsom/data.zip" | sha256sum -c -
+HASH="2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a"
+if command -v sha256sum >/dev/null 2>&1; then
+  echo "$HASH  data/simsom/data.zip" | sha256sum -c -
+else
+  echo "$HASH  data/simsom/data.zip" | shasum -a 256 -c -
+fi
 unzip -o data/simsom/data.zip -d data/simsom
 python model/prepare_twitter_network.py
 ```
