@@ -158,7 +158,7 @@ def make(summary_csv, out_path):
                 color = "white" if _relative_luminance(rgba) < 0.46 else fs.INK
                 ax.text(
                     j, i,
-                    f"{mean[i, j]:{panel['fmt']}",
+                    f"{mean[i, j]:{panel['fmt']}}",
                     ha="center", va="center", color=color, fontsize=6.2,
                 )
 
@@ -200,7 +200,7 @@ def make(summary_csv, out_path):
     ]
     fig.legend(
         handles=legend_handles, loc="lower center",
-        bbox_to_anchor=(0.5, 0.135), ncol=2,
+        bbox_to_anchor=(0.5, 0.075), ncol=2,
         frameon=False, fontsize=6.0,
     )
     fig.text(
