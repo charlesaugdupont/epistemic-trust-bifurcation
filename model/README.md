@@ -20,6 +20,7 @@ git history (commit `96220d5`). `engine.run()` still reproduces v1 with its v1 s
 | `trapmodel.py` | One-agent model of the trap (first passage below the threshold); one setting for every figure. |
 | `epistemic_theory.py` | Analytical checking thresholds, ex-ante population groups, and trust-calibration diagnostics. |
 | `epistemic_inequality_experiments.py` | Joint gain-by-loss audience-exponent simulations; writes replicate-level and grouped CSV files. |
+| `ex_ante_sensitivity.py` | Reproduces deterministic ex-ante group shares from a network edge list; writes one row per gain/loss exponent pair. |
 | `prepare_twitter_network.py` | Rebuilds the exact paper network from pinned raw SimSoM data; asserts 14,128 nodes and 1,783,370 reciprocal edges. |
 | `synthnets.py` | Random networks with a set mean degree and degree inequality (Fig. S11). |
 | `make_rewired.py` | Degree-preserving rewiring of the Twitter network (Fig. S8). |
@@ -99,6 +100,8 @@ neighbour who shared an item). v1 switches: `ptrue_mode=0`, `seed_mode=0`, `prio
 The analytical derivation, interpretation of the three ex-ante groups, and new experiment are documented in [`epistemic_inequality.md`](epistemic_inequality.md). The engine already supports separate gain and loss audience exponents (`gamma` and `gamma_loss`); the new script varies them jointly and checks that its independent threshold calculation matches the engine.
 
 Rebuild the exact Twitter input from the pinned raw source archive (details in the top-level README) with `python prepare_twitter_network.py --source-dir ../data/simsom/data/raw`. The script refuses to write the paper edge list unless it has 14,128 nodes and 1,783,370 edges. Do not use SimSoM's prebuilt `follower_network.gml`: that file has its own k-core and random edge-sampling filters.
+
+Reproduce the deterministic 16-cell degree-sequence table with `python ex_ante_sensitivity.py --edges ../data/networks/twitter_simsom/derived/edges.csv --out ../data/ex_ante_exponent_sensitivity.csv`. This is an analytical degree-sequence calculation, not an agent-based simulation.
 
 Run the analytical unit tests with `python -m unittest discover -s tests -v` from this directory. A small, self-contained simulation is `python epistemic_inequality_experiments.py --network hk --N 300 --reps 2 --T 300 --burn 150 --gain-exponents 0,0.5,1 --loss-exponents 0,0.5,1`. For the paper-scale Twitter network, first obtain the network data listed in the top-level README, then run `python epistemic_inequality_experiments.py --network twitter --reps 10`. Outputs are `runs.csv` and `summary.csv` in the selected output directory.
 
