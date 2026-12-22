@@ -104,10 +104,10 @@ def make(summary_csv, out_path):
     constant_penalty_i = baseline_i
     constant_penalty_j = int(np.flatnonzero(np.isclose(losses, 0.0))[0])
 
-    fig, axes = plt.subplots(2, 2, figsize=(fs.W2, 9.8 * fs.CM))
+    fig, axes = plt.subplots(2, 2, figsize=(fs.W2, 15.5 * fs.CM))
     fig.subplots_adjust(
-        left=0.085, right=0.965, top=0.88, bottom=0.25,
-        hspace=0.62, wspace=0.46,
+        left=0.09, right=0.96, top=0.91, bottom=0.17,
+        hspace=0.72, wspace=0.48,
     )
 
     for ax, panel in zip(axes.flat, PANELS):
@@ -144,10 +144,9 @@ def make(summary_csv, out_path):
         ax.set_xlabel(r"loss-stake exponent $\gamma_\ell$")
         ax.set_ylabel(r"gain-stake exponent $\gamma_g$")
         ax.set_title(
-            panel["title"] + "\\n" + panel["subtitle"],
-            fontsize=7.0, pad=7, linespacing=1.3, color=fs.INK,
+            f"{panel['letter']}. {panel['title']}",
+            fontsize=7.1, pad=6, color=fs.INK,
         )
-        fs.panel_label(ax, panel["letter"], x=-0.13, y=1.035)
         ax.tick_params(axis="both", length=0, pad=2)
 
         for i in range(len(gains)):
@@ -159,9 +158,8 @@ def make(summary_csv, out_path):
                 color = "white" if _relative_luminance(rgba) < 0.46 else fs.INK
                 ax.text(
                     j, i,
-                    f"{mean[i, j]:{panel['fmt']}}\n±{hw[i, j]:{panel['fmt']}}",
-                    ha="center", va="center", color=color, fontsize=5.7,
-                    linespacing=1.25,
+                    f"{mean[i, j]:{panel['fmt']}",
+                    ha="center", va="center", color=color, fontsize=6.2,
                 )
 
         # Published linear/linear baseline: solid outline.
@@ -206,10 +204,10 @@ def make(summary_csv, out_path):
         frameon=False, fontsize=6.0,
     )
     fig.text(
-        0.5, 0.035,
-        "Cells show mean ± 95% Student-t confidence half-width across 10 runs. "
+        0.5, 0.02,
+        "Cells show means across 10 runs; 95% Student-t confidence half-widths are in the companion results table. "
         "The dip panel reports the unscaled Hartigan dip (dip4 / 4). "
-        "Higher values are better for welfare; lower values are better for trust MSE.",
+        "Higher welfare and lower trust MSE are preferable within the model.",
         ha="center", va="bottom", fontsize=5.6, color=fs.INK2,
     )
 
