@@ -62,7 +62,9 @@ def relative_stakes(degree, mean_degree=None, gain_exponent=1.0,
     if normalize:
         divisor = float(np.mean(k)) if mean_degree is None else float(mean_degree)
     else:
-        divisor = 1.0 if mean_degree is None else float(mean_degree)
+        # Raw degree is intentional in this mode; an explicitly supplied
+        # normalizer must not silently change the scaling convention.
+        divisor = 1.0
     if not np.isfinite(divisor) or divisor <= 0:
         raise ValueError("the degree normalizer must be finite and positive")
     relative_degree = k / divisor
