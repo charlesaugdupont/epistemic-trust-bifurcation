@@ -11,6 +11,7 @@ from epistemic_theory import (
     max_net_checking_advantage, population_shares, relative_stakes,
     threshold_from_degree, trust_diagnostics,
 )
+from trapmodel import p_trap
 
 
 class CheckingThresholdTests(unittest.TestCase):
@@ -110,6 +111,25 @@ class TrustDiagnosticTests(unittest.TestCase):
         self.assertGreater(d["trust_sd"], 0.0)
         self.assertAlmostEqual(d["trust_bias"], 0.0)
         self.assertAlmostEqual(d["trust_mse"], (0.3 ** 2 + 0.0 + 0.3 ** 2) / 3)
+
+
+class FirstPassageTrapTests(unittest.TestCase):
+    def test_bad_first_pair_can_trap_a_good_checker(self):
+        # Starting J0 = 1/3; one false negative then one false alarm gives
+        # posterior J = 0, below theta = 0.1. This two-observation sequence
+        # has positive probability q*(1-tpr)*(1-q)*fpr.
+        probability = p_trap(
+            [0.1],
+            prior=(2.0, 1.0, 1.0, 2.0),
+            t=0.80,
+            f=0.10,
+            q=1 / 3,
+            n_checks=2,
+            n_mc=6000,
+            seed=2026,
+        )[0]
+        self.assertGreater(probability, 0.0)
+
 
 
 if __name__ == "__main__":
