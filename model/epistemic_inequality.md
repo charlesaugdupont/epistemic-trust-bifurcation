@@ -1,0 +1,183 @@
+# Analytical extension: unequal incentives, unequal opportunities to verify
+
+This note specifies the analytical results and the two-dimensional computational
+experiment added on the epistemic-inequality branch. It does not claim that a
+simulation is empirical validation of human behaviour.
+
+## 1. The checking threshold with separate gain and loss stakes
+
+For an item believed genuine with probability \(p\), define
+
+\[
+A_i = g s_i^g,\qquad B_i = \ell s_i^\ell,
+\]
+
+where \(g\) is the gain from sharing a genuine item, \(\ell\) is the loss from
+sharing a fake, and \(s_i^g,s_i^\ell\) are the agent's gain and loss stakes.
+The expected utilities of sharing and discarding are
+
+\[
+U_i^{S}(p)=pA_i-(1-p)B_i,\qquad U_i^{D}(p)=0.
+\]
+
+If the checker has perceived true-positive rate \(\hat t_i\), false-positive
+rate \(\hat f_i\), and informativeness \(\hat J_i=\hat t_i-\hat f_i\), checking
+has expected utility
+
+\[
+U_i^{C}(p)=-c+p(1-\hat f_i)A_i
+ -(1-p)(1-\hat t_i)B_i.
+\]
+
+The difference \(U_i^C-U_i^S\) decreases with \(p\), while
+\(U_i^C-U_i^D\) increases with \(p\). The maximum of the minimum of these
+two differences occurs where sharing and discarding tie:
+
+\[
+p_i^*=\frac{B_i}{A_i+B_i}.
+\]
+
+At that point,
+
+\[
+\max_p \min\{U_i^C-U_i^S,\ U_i^C-U_i^D\}
+=\frac{A_iB_i}{A_i+B_i}\hat J_i-c.
+\]
+
+Consequently, checking strictly dominates both alternatives for some interval
+of item beliefs if and only if
+
+\[
+\boxed{\hat J_i>\theta_i
+=c\left(\frac{1}{g s_i^g}+\frac{1}{\ell s_i^\ell}\right).}
+\]
+
+This recovers the paper's threshold when \(s_i^g=s_i^\ell=s_i\):
+
+\[
+\theta_i=\frac{c}{s_i}\left(\frac{1}{g}+\frac{1}{\ell}\right).
+\]
+
+In the current engine, \`gamma\` controls the gain stake and \`gamma_loss\`
+controls the loss stake. With mean-degree scaling,
+
+\[
+s_i^g=(k_i/\bar k)^{\gamma_g},\qquad
+s_i^\ell=(k_i/\bar k)^{\gamma_\ell}.
+\]
+
+Thus the analytical threshold is directly comparable to the engine's
+per-agent threshold. The new experiment varies \((\gamma_g,\gamma_\ell)\)
+jointly, rather than varying one exponent at a time.
+
+## 2. Ex-ante population groups
+
+Let \(J\) be the checker's true informativeness and \(J_{i0}\) the initial
+perceived informativeness of agent \(i\). Under the main paper's ordering
+\(J_{i0}\leq J\), the threshold divides the population into:
+
+1. **Economically priced out:** \(\theta_i\geq J\). Even a perfectly informed
+   user would not find checking worthwhile.
+2. **Viable but initially inactive:** \(J_{i0}\leq\theta_i<J\). Checking could
+   pay at the true quality, but the initial belief is insufficient to start.
+3. **Initially eligible:** \(\theta_i<J_{i0}\). These agents start with enough
+   trust to consider checking.
+
+Among initially eligible agents, a later adverse sequence of checker outcomes
+can still push posterior trust below \(\theta_i\). This is the dynamic
+first-passage trap studied in \`trapmodel.py\`. It differs from the ex-ante
+viable-but-inactive group: both may be inactive in the observed simulation,
+but their histories and counterfactual opportunities differ.
+
+The code also reports the logically possible case \(J_{i0}>J\), where an
+agent initially considers checking but the checker is not economically
+worthwhile at its true quality. This makes the partition exhaustive without
+assuming that initial beliefs are always pessimistic.
+
+For common exponents \(\gamma_g=\gamma_\ell=\gamma\), relative stakes imply
+
+\[
+\theta(k)=c(1/g+1/\ell)(k/\bar k)^{-\gamma}.
+\]
+
+In the main case, the ex-ante shares are determined by the empirical degree
+distribution \(F_k\):
+
+\[
+P_{\mathrm{priced}}=1-F_k(k_J),\qquad
+P_{\mathrm{viable,\ inactive}}=F_k(k_{J_0})-F_k(k_J),
+\]
+
+\[
+P_{\mathrm{initially\ eligible}}=F_k(k_{J_0}),
+\]
+
+where \(k_x=\bar k[c(1/g+1/\ell)/x]^{1/\gamma}\), with boundary cases
+handled by the distribution's support. With separate exponents the threshold
+need not be a single power law, but the same shares follow by evaluating the
+threshold at each observed degree.
+
+## 3. What is measured
+
+The analytical module reports:
+- ex-ante threshold-group shares (including the initially active but
+  economically non-viable edge case);
+- trust dispersion (standard deviation and variance);
+- trust calibration (bias, MAE, MSE and RMSE relative to true \(J\));
+- the shares over- and underestimating checker quality.
+
+The simulation script additionally reports the existing dynamic trapped
+share, verification rates overall and by degree tercile, fake-sharing
+correlation with degree, and the maximum numerical discrepancy between the
+analytical threshold and the engine threshold.
+
+This separates three ideas that should not be conflated:
+(i) economic exclusion from verification, (ii) an ex-ante learning barrier
+created by low starting trust, and (iii) dynamic abandonment after adverse
+experience. It also separates trust inequality from trust miscalibration:
+a population can be uniformly miscalibrated or unequally calibrated.
+
+## 4. Reproducible computational experiment
+
+Run unit tests:
+
+~~~bash
+cd model
+python -m unittest discover -s tests -v
+~~~
+
+Run a small self-contained smoke experiment:
+
+~~~bash
+python epistemic_inequality_experiments.py --network hk --N 300 --reps 2 \
+  --T 300 --burn 150 --gain-exponents 0,0.5,1 --loss-exponents 0,0.5,1 \
+  --out ../data/epistemic_inequality_smoke
+~~~
+
+Run the paper-scale design on the Twitter network (after obtaining network
+files as described in the repository README):
+
+~~~bash
+python epistemic_inequality_experiments.py --network twitter --reps 10 \
+  --out ../data/epistemic_inequality
+~~~
+
+The default design is a \(4\times4\) grid over gain and loss exponents
+\(\{0,0.5,1,1.5\}\), with 10 independent replicates per cell. Seeds are shared
+across exponent pairs to reduce variation in comparisons. The raw CSV contains
+replicate-level output; the summary CSV contains means, standard deviations
+and Student-\(t\) 95% confidence half-widths. Existing one-dimensional
+penalty and stakes experiments remain unchanged.
+
+## 5. Scope and interpretation
+
+This extension does not alter the published simulation engine or its
+baseline results. It adds analytical functions that mirror the engine and a
+reproducible joint sensitivity design. Each run checks that the independently
+computed threshold matches the engine threshold.
+
+No human experiment, social-learning mechanism, or forward-looking agent is
+implemented here. Those would change the behavioural assumptions and should
+be treated as separate future extensions. The computational experiment is
+not, by itself, evidence that the same causal mechanism operates in real
+populations.

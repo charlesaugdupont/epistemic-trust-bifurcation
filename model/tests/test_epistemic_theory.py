@@ -1,0 +1,116 @@
+"""Unit tests for analytical thresholds and ex-ante epistemic groups."""
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from epistemic_theory import (
+    checking_threshold, classify_thresholds, critical_truth_probability,
+    max_net_checking_advantage, population_shares, relative_stakes,
+    threshold_from_degree, trust_diagnostics,
+)
+
+
+class CheckingThresholdTests(unittest.TestCase):
+    def test_baseline_reduces_to_paper_formula(self):
+        s = np.array([0.5, 1.0, 2.0])
+        got = checking_threshold(0.05, 1.0, 2.0, s, s)
+        expected = (0.05 / s) * (1.0 + 0.5)
+        np.testing.assert_allclose(got, expected)
+
+    def test_different_gain_and_loss_stakes(self):
+        got = checking_threshold(0.1, 2.0, 4.0, 2.0, 1.0)
+        self.assertAlmostEqual(got, 0.1 * (1 / 4 + 1 / 4))
+
+    def test_zero_stake_means_checking_cannot_pay(self):
+        self.assertTrue(np.isinf(checking_threshold(0.1, 1.0, 2.0, 0.0, 1.0)))
+
+    def test_degree_exponents(self):
+        degree = np.array([5.0, 10.0, 20.0])
+        gain_stake, loss_stake = relative_stakes(
+            degree, gain_exponent=1.0, loss_exponent=0.0
+        )
+        np.testing.assert_allclose(gain_stake, degree / degree.mean())
+        np.testing.assert_allclose(loss_stake, np.ones(3))
+        threshold = threshold_from_degree(
+            degree, 0.05, 1.0, 2.0, gain_exponent=1.0, loss_exponent=0.0
+        )
+        expected = 0.05 * (1 / gain_stake + 1 / (2 * loss_stake))
+        np.testing.assert_allclose(threshold, expected)
+
+    def test_exponent_zero_is_constant_stake(self):
+        gain_stake, loss_stake = relative_stakes(
+            [1, 2, 10], gain_exponent=0.0, loss_exponent=0.0
+        )
+        np.testing.assert_allclose(gain_stake, np.ones(3))
+        np.testing.assert_allclose(loss_stake, np.ones(3))
+
+    def test_invalid_payoffs_rejected(self):
+        with self.assertRaises(ValueError):
+            checking_threshold(-0.1, 1.0, 2.0)
+        with self.assertRaises(ValueError):
+            checking_threshold(0.1, 0.0, 2.0)
+
+
+class PopulationPartitionTests(unittest.TestCase):
+    def test_three_main_regimes(self):
+        theta = np.array([0.1, 1 / 3, 0.4, 0.7, 0.8])
+        masks = classify_thresholds(theta, true_quality=0.7, initial_trust=1 / 3)
+        self.assertEqual(masks["initially_eligible_and_viable"].tolist(),
+                         [True, False, False, False, False])
+        self.assertEqual(masks["viable_but_initially_inactive"].tolist(),
+                         [False, True, True, False, False])
+        self.assertEqual(masks["priced_out_and_initially_inactive"].tolist(),
+                         [False, False, False, True, True])
+        shares = population_shares(theta, 0.7, 1 / 3)
+        self.assertAlmostEqual(
+            shares["frac_priced_out_and_initially_inactive"]
+            + shares["frac_viable_but_initially_inactive"]
+            + shares["frac_initially_eligible_and_viable"], 1.0
+        )
+
+    def test_optimistic_prior_case_is_partitioned(self):
+        masks = classify_thresholds(
+            np.array([0.2, 0.6, 0.9]), true_quality=0.5, initial_trust=0.7
+        )
+        self.assertEqual(masks["initially_eligible_but_not_viable"].tolist(),
+                         [False, True, False])
+        self.assertEqual(masks["priced_out_and_initially_inactive"].tolist(),
+                         [False, False, True])
+
+    def test_weighted_shares(self):
+        shares = population_shares(
+            [0.1, 0.4, 0.8], 0.7, 1 / 3, weights=[1, 2, 1]
+        )
+        self.assertAlmostEqual(shares["frac_initially_eligible_and_viable"], 0.25)
+        self.assertAlmostEqual(shares["frac_viable_but_initially_inactive"], 0.5)
+        self.assertAlmostEqual(shares["frac_priced_out_and_initially_inactive"], 0.25)
+
+
+class PayoffIdentityTests(unittest.TestCase):
+    def test_critical_probability_and_threshold_identity(self):
+        self.assertAlmostEqual(critical_truth_probability(1.0, 2.0), 2 / 3)
+        advantage = max_net_checking_advantage(
+            0.05, 1.0, 2.0, informativeness=0.7
+        )
+        self.assertAlmostEqual(advantage, (2 / 3) * 0.7 - 0.05)
+        theta = checking_threshold(0.05, 1.0, 2.0)
+        self.assertGreater(0.7, theta)
+        self.assertLessEqual(max_net_checking_advantage(
+            0.05, 1.0, 2.0, informativeness=theta
+        ), 1e-12)
+
+
+class TrustDiagnosticTests(unittest.TestCase):
+    def test_calibration_and_dispersion(self):
+        d = trust_diagnostics([0.4, 0.7, 1.0], true_quality=0.7)
+        self.assertAlmostEqual(d["trust_mean"], 0.7)
+        self.assertGreater(d["trust_sd"], 0.0)
+        self.assertAlmostEqual(d["trust_bias"], 0.0)
+        self.assertAlmostEqual(d["trust_mse"], (0.3 ** 2 + 0.0 + 0.3 ** 2) / 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

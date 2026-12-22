@@ -18,6 +18,8 @@ git history (commit `96220d5`). `engine.run()` still reproduces v1 with its v1 s
 | `sweep.py` | Summary measures of one simulation (`summarize`): reach, welfare, groups, the dip. |
 | `metrics.py` | Helpers for the split of trust (dip test, bimodality coefficient, two-group split). |
 | `trapmodel.py` | One-agent model of the trap (first passage below the threshold); one setting for every figure. |
+| `epistemic_theory.py` | Analytical checking thresholds, ex-ante population groups, and trust-calibration diagnostics. |
+| `epistemic_inequality_experiments.py` | Joint gain-by-loss audience-exponent simulations; writes replicate-level and grouped CSV files. |
 | `synthnets.py` | Random networks with a set mean degree and degree inequality (Fig. S11). |
 | `make_rewired.py` | Degree-preserving rewiring of the Twitter network (Fig. S8). |
 | `gsa.py` | Latin-hypercube design and PAWN sensitivity indices (Fig. S10). |
@@ -90,6 +92,12 @@ learn the truth), `gamma_loss` (separate loss stake), `tpr_sched` / `fpr_sched` 
 `int_start` / `int_end` / `int_mult` / `int_target` (temporary cost cut), `all_senders` (update the record of every
 neighbour who shared an item). v1 switches: `ptrue_mode=0`, `seed_mode=0`, `prior_mode=0`, `kscale="none"`,
 `cost_in_payoff=False`.
+
+## Epistemic-inequality extension
+
+The analytical derivation, interpretation of the three ex-ante groups, and new experiment are documented in [`epistemic_inequality.md`](epistemic_inequality.md). The engine already supports separate gain and loss audience exponents (`gamma` and `gamma_loss`); the new script varies them jointly and checks that its independent threshold calculation matches the engine.
+
+Run the analytical unit tests with `python -m unittest discover -s tests -v` from this directory. A small, self-contained simulation is `python epistemic_inequality_experiments.py --network hk --N 300 --reps 2 --T 300 --burn 150 --gain-exponents 0,0.5,1 --loss-exponents 0,0.5,1`. For the paper-scale Twitter network, first obtain the network data listed in the top-level README, then run `python epistemic_inequality_experiments.py --network twitter --reps 10`. Outputs are `runs.csv` and `summary.csv` in the selected output directory.
 
 ## Running
 
