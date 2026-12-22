@@ -111,9 +111,9 @@ non-empty open interval around it. \(\square\)
 
 **Proposition 2 (positive probability of an absorbing learning trap).**
 Consider the one-agent first-passage process in the file trapmodel.py.
-Suppose the fraction \(q\) of fake items among checked items is stationary
-and lies in \((0,1)\); the checker has \(0<t<1\) and \(0<f<1\); the Beta
-priors have positive parameters; and an agent initially checks with
+Suppose each checked item is independently fake with probability \(q\) in
+\((0,1)\); conditional checker outcomes are independent, with \(0<t<1\) and
+\(0<f<1\); the Beta priors have positive parameters; and an agent initially checks with
 \(\hat J_0>\theta\), where \(\theta>-1\). If the agent stops permanently at
 the first check count \(\tau\) for which \(\hat J_\tau\leq\theta\), then:
 
@@ -137,7 +137,7 @@ otherwise restore the posterior toward the true quality. \(\square\)
 The second proposition is a statement about the stylized one-agent process,
 not a claim that every person will stop or that the calibrated real-world
 sampling process is stationary. In the network model, the share of fake items
-among checked observations is endogenous; trapmodel.py uses a fixed \(q\)
+among checked observations is endogenous; trapmodel.py uses an i.i.d. sequence with fixed \(q\)
 as a tractable approximation and is compared with network simulation.
 
 ## 2. Ex-ante population groups
