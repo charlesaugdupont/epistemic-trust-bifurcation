@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - "model/epistemic_theory.py"
+      - "model/ex_ante_sensitivity.py"
       - "model/epistemic_inequality_experiments.py"
       - "model/epistemic_inequality.md"
       - "model/prepare_twitter_network.py"
