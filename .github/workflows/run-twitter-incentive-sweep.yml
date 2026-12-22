@@ -1,0 +1,143 @@
+name: Twitter audience-incentive exponent sweep
+
+on:
+  push:
+    branches:
+      - epistemic-inequality-theory
+    paths:
+      - ".github/workflows/run-twitter-incentive-sweep.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  twitter-exponent-grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install model dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy pandas numba diptest
+
+      - name: Download and verify pinned upstream archive
+        run: |
+          python - <<'PY'
+          import hashlib
+          import urllib.request
+          from pathlib import Path
+          url = (
+              "https://raw.githubusercontent.com/osome-iu/SimSoM/"
+              "86fd92e042893de80b0f841d8a5afbe60d9672ba/data/data.zip"
+          )
+          expected = "2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a"
+          path = Path("/tmp/simsom-data.zip")
+          digest = hashlib.sha256()
+          with urllib.request.urlopen(url, timeout=90) as response, path.open("wb") as out:
+              while True:
+                  chunk = response.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  digest.update(chunk)
+                  out.write(chunk)
+          actual = digest.hexdigest()
+          print(f"archive_sha256={actual}")
+          if actual != expected:
+              raise SystemExit(f"Archive hash mismatch: expected {expected}")
+          PY
+
+      - name: Extract raw graph inputs
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          with zipfile.ZipFile("/tmp/simsom-data.zip") as archive:
+              for name in (
+                  "data/raw/measures.tab",
+                  "data/raw/anonymized-friends.json",
+              ):
+                  archive.extract(name, Path("data/simsom"))
+          PY
+
+      - name: Rebuild and validate the paper Twitter graph
+        run: |
+          python model/prepare_twitter_network.py \
+            --source-dir data/simsom/data/raw \
+            --output data/networks/twitter_simsom/derived/edges.csv
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          path = Path("data/networks/twitter_simsom/derived/edges.csv")
+          nodes = set()
+          edges = 0
+          with path.open(newline="", encoding="utf-8") as fh:
+              reader = csv.reader(fh)
+              assert next(reader) == ["id_1", "id_2"]
+              for u, v in reader:
+                  nodes.update((u, v))
+                  edges += 1
+          assert len(nodes) == 14128, len(nodes)
+          assert edges == 1783370, edges
+          print(f"Validated paper network: {len(nodes)} nodes, {edges} edges.")
+          PY
+
+      - name: Run 4 by 4 audience-incentive grid, 10 replicates per cell
+        run: |
+          python model/epistemic_inequality_experiments.py \
+            --network twitter --reps 10 \
+            --phi 0.3 --cost 0.05 --gain 1 --loss 2 --tpr 0.80 --fpr 0.10 \
+            --gain-exponents 0,0.5,1,1.5 \
+            --loss-exponents 0,0.5,1,1.5 \
+            --out data/epistemic_inequality_twitter
+
+      - name: Validate experiment and print results table
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          out = Path("data/epistemic_inequality_twitter")
+          runs = pd.read_csv(out / "runs.csv")
+          summary = pd.read_csv(out / "summary.csv")
+          assert len(runs) == 160, len(runs)
+          assert len(summary) == 16, len(summary)
+          assert runs.groupby(["gamma_gain", "gamma_loss"]).size().eq(10).all()
+          error = runs["theta_formula_max_abs_error"].max()
+          assert error < 1e-10, error
+          for col in (
+              "frac_priced_out_and_initially_inactive",
+              "frac_viable_but_initially_inactive",
+              "frac_initially_eligible_and_viable",
+          ):
+              assert runs[col].between(0, 1).all(), col
+          print(f"Completed {len(runs)} Twitter simulations in {len(summary)} cells.")
+          print(f"Maximum analytical-vs-engine threshold error: {error:.3e}")
+          cols = [
+              "gamma_gain", "gamma_loss",
+              "frac_priced_out_and_initially_inactive_mean",
+              "frac_viable_but_initially_inactive_mean",
+              "frac_initially_eligible_and_viable_mean",
+              "frac_ever_mean", "frac_trapped_mean",
+              "sd_J_mean", "trust_mse_mean", "dip4_mean",
+              "delta_mean", "welfare_sen_mean",
+          ]
+          print(summary[cols].to_string(index=False, float_format=lambda x: f"{x:.4f}"))
+          PY
+
+      - name: Upload replicate data and summaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: twitter-audience-incentive-sweep-10reps
+          path: |
+            data/epistemic_inequality_twitter/runs.csv
+            data/epistemic_inequality_twitter/summary.csv
+            data/networks/twitter_simsom/derived/edges.csv
+          retention-days: 30
