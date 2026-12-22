@@ -115,14 +115,15 @@ Consider the one-agent first-passage process in the file trapmodel.py.
 Suppose each checked item is independently fake with probability \(q\) in
 \((0,1)\); conditional checker outcomes are independent, with \(0<t<1\) and
 \(0<f<1\); the Beta priors have positive parameters; and every checked
-item's truth and checker outcome are observed by the agent; and an agent initially checks with
-\(\hat J_0>\theta\), where \(\theta>-1\). If the agent stops permanently at
+item's truth and checker outcome are observed by the agent. Assume the
+agent initially checks with \(\hat J_0>\theta\), and the verifier is
+objectively worth using, \(t-f>\theta>-1\). If the agent stops permanently at
 the first check count \(\tau\) for which \(\hat J_\tau\leq\theta\), then:
 
 1. without stopping, the posterior means of TPR and FPR converge almost
    surely to \(t\) and \(f\), respectively, and \(\hat J_n\to t-f\);
-2. with stopping, \(P(\tau<\infty)>0\), even when the true quality
-   \(t-f\) exceeds \(\theta\).
+2. with stopping, \(P(\tau<\infty)>0\), despite the verifier's true
+   informativeness exceeding the checking threshold.
 
 **Argument.** Under continued sampling, both item classes occur infinitely
 often almost surely, and the Beta posterior means are consistent. For the
