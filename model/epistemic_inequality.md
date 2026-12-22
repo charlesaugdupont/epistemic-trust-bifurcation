@@ -199,6 +199,36 @@ these correspond to degrees \(k\leq27\), \(28\leq k\leq56\), and
 the observed network degree sequence and baseline payoffs; they are not
 the dynamic share who eventually stop checking.
 
+**Ex-ante comparative statics across audience exponents.** Applying the
+same threshold formula to every node in the reconstructed Twitter degree
+sequence gives the following group shares before any simulation dynamics or
+checker outcomes. Entries are percentages; columns are economically priced
+out, viable but initially inactive, and initially eligible, respectively.
+
+| Gain exponent \\(\\gamma_g\\) | Loss exponent \\(\\gamma_\\ell\\) | Priced out | Viable, initially inactive | Initially eligible |
+|---:|---:|---:|---:|---:|
+| 0.0 | 0.0 | 0.00 | 0.00 | 100.00 |
+| 0.0 | 0.5 | 0.00 | 4.11 | 95.89 |
+| 0.0 | 1.0 | 17.92 | 9.56 | 72.52 |
+| 0.0 | 1.5 | 30.45 | 8.78 | 60.77 |
+| 0.5 | 0.0 | 4.11 | 10.04 | 85.86 |
+| 0.5 | 0.5 | 6.87 | 13.94 | 79.20 |
+| 0.5 | 1.0 | 21.64 | 10.71 | 67.65 |
+| 0.5 | 1.5 | 31.98 | 9.41 | 58.61 |
+| 1.0 | 0.0 | 25.01 | 10.75 | 64.23 |
+| 1.0 | 0.5 | 26.35 | 11.18 | 62.46 |
+| 1.0 | 1.0 | 30.01 | 11.08 | 58.90 |
+| 1.0 | 1.5 | 35.77 | 9.80 | 54.43 |
+| 1.5 | 0.0 | 37.13 | 8.98 | 53.89 |
+| 1.5 | 0.5 | 37.91 | 8.87 | 53.22 |
+| 1.5 | 1.0 | 38.97 | 9.27 | 51.77 |
+| 1.5 | 1.5 | 41.10 | 9.07 | 49.83 |
+
+This table is an exact evaluation of the ex-ante threshold on the observed
+degree sequence, not an outcome of the agent-based simulation. It isolates
+the incentive-based composition of the population before stochastic learning,
+sharing, or stopping can affect who checks.
+
 ## 4. What is measured
 
 The analytical module reports:
