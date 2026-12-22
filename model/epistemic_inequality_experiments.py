@@ -19,6 +19,8 @@ empirical validation of human behaviour.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -135,40 +137,118 @@ def _aggregate_runs(frame):
     return pd.DataFrame(rows)
 
 
+def _run_settings(args):
+    """Parameters that define replicate identity and must match when resuming."""
+    return {
+        "network": args.network,
+        "N": int(args.N),
+        "m": int(args.m),
+        "p_tri": float(args.p_tri),
+        "T": int(args.T),
+        "burn": int(args.burn),
+        "phi": float(args.phi),
+        "cost": float(args.cost),
+        "gain": float(args.gain),
+        "loss": float(args.loss),
+        "tpr": float(args.tpr),
+        "fpr": float(args.fpr),
+        "gain_exponents": [float(x) for x in args.gain_exponents],
+        "loss_exponents": [float(x) for x in args.loss_exponents],
+        "reps": int(args.reps),
+        "seed0": int(args.seed0),
+    }
+
+
+def _atomic_csv(frame, path):
+    """Write a CSV atomically so an interruption cannot leave a partial file."""
+    path = Path(path)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    frame.to_csv(temp, index=False)
+    os.replace(temp, path)
+
+
 def run_experiment(args):
     if args.T <= 0 or not 0 <= args.burn < args.T:
         raise ValueError("require T > 0 and 0 <= burn < T")
     if args.reps < 1:
         raise ValueError("reps must be at least one")
+    if args.checkpoint_every < 1:
+        raise ValueError("checkpoint-every must be at least one")
     if args.cost < 0 or args.gain <= 0 or args.loss <= 0:
         raise ValueError("cost must be non-negative and gain/loss positive")
     if not 0 <= args.fpr <= 1 or not 0 <= args.tpr <= 1:
         raise ValueError("TPR and FPR must lie in [0, 1]")
 
-    rows = []
+    out_dir = Path(args.out).expanduser().resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = out_dir / "runs.csv"
+    grouped_path = out_dir / "summary.csv"
+    manifest_path = out_dir / "run_manifest.json"
+    settings = _run_settings(args)
+
+    if args.resume:
+        if not manifest_path.is_file():
+            raise ValueError("--resume requested but run_manifest.json is missing")
+        saved_settings = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if saved_settings != settings:
+            raise ValueError(
+                "resume settings do not match run_manifest.json; use a new output directory"
+            )
+        if raw_path.is_file():
+            existing = pd.read_csv(raw_path)
+            required = {"network", "gamma_gain", "gamma_loss", "rep", "seed"}
+            if not required.issubset(existing.columns):
+                raise ValueError("existing runs.csv lacks replicate identity columns")
+            rows = existing.to_dict("records")
+        else:
+            rows = []
+    else:
+        rows = []
+        manifest_path.write_text(
+            json.dumps(settings, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+
+    done_keys = {
+        (str(row["network"]), float(row["gamma_gain"]),
+         float(row["gamma_loss"]), int(row["rep"]))
+        for row in rows
+    }
+    if len(done_keys) != len(rows):
+        raise ValueError("runs.csv contains duplicate replicate identities")
     n_total = len(args.gain_exponents) * len(args.loss_exponents) * args.reps
-    done = 0
+    done = len(done_keys)
+    new_since_checkpoint = 0
+
+    # Checkpoint after each replicate by default. A resumed run skips all
+    # completed (gain exponent, loss exponent, replicate) identities.
     for gg in args.gain_exponents:
         for gl in args.loss_exponents:
             for rep in range(args.reps):
+                key = (str(args.network), float(gg), float(gl), int(rep))
+                if key in done_keys:
+                    continue
                 rows.append(_one_run(args, gg, gl, rep))
+                done_keys.add(key)
                 done += 1
+                new_since_checkpoint += 1
                 print(
                     f"[{done}/{n_total}] gamma_gain={gg:g}, "
-                    f"gamma_loss={gl:g}, rep={rep + 1}", flush=True,
+                    f"gamma_loss={gl:g}, rep={rep + 1}",
+                    flush=True,
                 )
+                if new_since_checkpoint >= args.checkpoint_every:
+                    _atomic_csv(pd.DataFrame(rows), raw_path)
+                    new_since_checkpoint = 0
 
-    out_dir = Path(args.out).expanduser().resolve()
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if new_since_checkpoint:
+        _atomic_csv(pd.DataFrame(rows), raw_path)
     raw = pd.DataFrame(rows)
     grouped = _aggregate_runs(raw)
-    raw_path, grouped_path = out_dir / "runs.csv", out_dir / "summary.csv"
-    raw.to_csv(raw_path, index=False)
-    grouped.to_csv(grouped_path, index=False)
+    _atomic_csv(grouped, grouped_path)
     print(f"Wrote {raw_path}")
     print(f"Wrote {grouped_path}")
     return raw, grouped
-
 
 def build_parser():
     p = argparse.ArgumentParser(description=__doc__)
@@ -189,6 +269,8 @@ def build_parser():
     p.add_argument("--loss-exponents", type=_parse_exponents, default=(0.0, 0.5, 1.0, 1.5))
     p.add_argument("--seed0", type=int, default=170000, help="first seed; shared across exponent pairs")
     p.add_argument("--out", default=str(HERE.parent / "data" / "epistemic_inequality"))
+    p.add_argument("--resume", action="store_true", help="resume from runs.csv when run_manifest.json settings match")
+    p.add_argument("--checkpoint-every", type=int, default=1, help="replicates between atomic runs.csv checkpoints")
     return p
 
 
