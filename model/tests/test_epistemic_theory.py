@@ -46,6 +46,15 @@ class CheckingThresholdTests(unittest.TestCase):
         np.testing.assert_allclose(threshold, expected)
         self.assertTrue(np.all(np.diff(threshold) < 0))
 
+    def test_raw_degree_ignores_mean_normalizer(self):
+        gain_stake, loss_stake = relative_stakes(
+            [1.0, 2.0], mean_degree=10.0,
+            gain_exponent=1.0, loss_exponent=0.0,
+            normalize=False,
+        )
+        np.testing.assert_allclose(gain_stake, [1.0, 2.0])
+        np.testing.assert_allclose(loss_stake, [1.0, 1.0])
+
     def test_exponent_zero_is_constant_stake(self):
         gain_stake, loss_stake = relative_stakes(
             [1, 2, 10], gain_exponent=0.0, loss_exponent=0.0
