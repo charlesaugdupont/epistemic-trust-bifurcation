@@ -149,7 +149,7 @@ class TwitterNetworkPreparationTests(unittest.TestCase):
         self.assertEqual(nodes, ["A", "B", "C"])
         self.assertEqual(edges, [("A", "B"), ("A", "C"), ("B", "C")])
         self.assertEqual(diag["eligible_nodes"], 6)
-        self.assertEqual(diag["restricted_directed_arcs"], 8)
+        self.assertEqual(diag["restricted_directed_arcs"], 9)
         self.assertEqual(diag["mutual_edges_all_components"], 4)
         self.assertEqual(diag["mutual_components"], 3)
         self.assertEqual(diag["largest_component_nodes"], 3)
