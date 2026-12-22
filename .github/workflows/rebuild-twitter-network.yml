@@ -1,0 +1,131 @@
+name: Rebuild paper Twitter network
+
+on:
+  push:
+    branches:
+      - epistemic-inequality-theory
+    paths:
+      - "model/prepare_twitter_network.py"
+      - ".github/workflows/rebuild-twitter-network.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install sparse-graph dependencies
+        run: python -m pip install numpy scipy
+
+      - name: Download and verify pinned upstream archive
+        run: |
+          python - <<'PY'
+          import hashlib
+          import urllib.request
+          from pathlib import Path
+
+          url = (
+              "https://raw.githubusercontent.com/osome-iu/SimSoM/"
+              "86fd92e042893de80b0f841d8a5afbe60d9672ba/data/data.zip"
+          )
+          expected = "2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a"
+          path = Path("/tmp/simsom-data.zip")
+          digest = hashlib.sha256()
+          with urllib.request.urlopen(url, timeout=90) as response, path.open("wb") as out:
+              while True:
+                  chunk = response.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  digest.update(chunk)
+                  out.write(chunk)
+          actual = digest.hexdigest()
+          print(f"archive_bytes={path.stat().st_size}")
+          print(f"archive_sha256={actual}")
+          if actual != expected:
+              raise SystemExit(f"Archive hash mismatch: expected {expected}")
+          PY
+
+      - name: Extract only the raw network inputs
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          archive_path = Path("/tmp/simsom-data.zip")
+          target = Path("data/simsom")
+          with zipfile.ZipFile(archive_path) as archive:
+              for name in (
+                  "data/raw/measures.tab",
+                  "data/raw/anonymized-friends.json",
+              ):
+                  archive.extract(name, target)
+          print("Extracted raw measures.tab and anonymized-friends.json.")
+          PY
+
+      - name: Reconstruct and assert the paper network
+        run: |
+          python model/prepare_twitter_network.py \
+            --source-dir data/simsom/data/raw \
+            --output data/networks/twitter_simsom/derived/edges.csv
+
+      - name: Validate edge file and write provenance manifest
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          path = Path("data/networks/twitter_simsom/derived/edges.csv")
+          seen = set()
+          nodes = set()
+          n_edges = 0
+          previous = None
+          with path.open(newline="", encoding="utf-8") as fh:
+              reader = csv.reader(fh)
+              assert next(reader) == ["id_1", "id_2"]
+              for row in reader:
+                  assert len(row) == 2, row
+                  u, v = row
+                  assert u < v, row
+                  assert previous is None or previous < (u, v), (previous, row)
+                  previous = (u, v)
+                  assert (u, v) not in seen, row
+                  seen.add((u, v))
+                  nodes.update((u, v))
+                  n_edges += 1
+          assert len(nodes) == 14128, len(nodes)
+          assert n_edges == 1783370, n_edges
+
+          manifest = {
+              "source_repository": "osome-iu/SimSoM",
+              "source_commit": "86fd92e042893de80b0f841d8a5afbe60d9672ba",
+              "source_archive": "data/data.zip",
+              "source_archive_sha256": "2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a",
+              "preparation": "restrict to IDs in measures.tab and adjacency keys; retain reciprocal directed follows; take largest connected component; write sorted undirected edges",
+              "nodes": len(nodes),
+              "edges": n_edges,
+              "edge_file": str(path),
+          }
+          manifest_path = path.with_name("network_manifest.json")
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload reproducible network artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-twitter-mutual-lcc
+          path: |
+            data/networks/twitter_simsom/derived/edges.csv
+            data/networks/twitter_simsom/derived/network_manifest.json
+          retention-days: 14
