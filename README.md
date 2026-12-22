@@ -108,6 +108,24 @@ everything else (every simulation output in `data/v3/` and every figure) is rege
 | `data/networks/twitch/edges.csv` | Twitch EN mutual-follower network (7,126 nodes, 35,324 edges) | Rozemberczki, Allen & Sarkar (2021), karateclub datasets |
 | `data/gss/raw/gss7224_r3a.dta` | General Social Survey 1972–2024, release 3a, Stata file (Fig. S12 only) | NORC at the University of Chicago, [gss.norc.org](https://gss.norc.org) |
 
+To reproduce the Twitter edge list exactly, download the **raw** SimSoM archive at pinned commit
+`86fd92e042893de80b0f841d8a5afbe60d9672ba` (SHA-256
+`2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a`), then run:
+
+```bash
+mkdir -p data/simsom
+curl -L https://raw.githubusercontent.com/osome-iu/SimSoM/86fd92e042893de80b0f841d8a5afbe60d9672ba/data/data.zip -o data/simsom/data.zip
+echo "2a0e289b3c3e314c6b419d9b5fa57730268596dcfce1ca0e2cdc020563ecd24a  data/simsom/data.zip" | sha256sum -c -
+unzip -o data/simsom/data.zip -d data/simsom
+python model/prepare_twitter_network.py
+```
+
+The preparation script uses `measures.tab` and `anonymized-friends.json`, restricts to IDs
+present in both, retains reciprocal follows, and selects the largest connected component.
+It asserts **14,128 nodes and 1,783,370 edges** before writing the CSV. Do not use the
+archive's prebuilt `follower_network.gml`: that graph has undergone a separate 10,000-node
+k-core and random edge-sampling filter and does not reproduce this model's input.
+
 Edge lists are CSV files with the header `id_1,id_2`: undirected, de-duplicated, without self-loops, and restricted to
 the largest connected component. The scripts below make the rewired Twitter network (Fig. S8) from the main one and
 the random networks of Fig. S11 from scratch; Holme–Kim networks are generated on the fly. On first use, the code caches each
