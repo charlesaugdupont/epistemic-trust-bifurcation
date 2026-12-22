@@ -189,6 +189,16 @@ handled by the distribution's support. With separate exponents the threshold
 need not be a single power law, but the same shares follow by evaluating the
 threshold at each observed degree.
 
+**Exact Twitter-network baseline.** Applying the default parameters to
+the reconstructed 14,128-node network (mean degree 252.4589) gives
+\(k_J=27.05\) and \(k_{J_0}=56.80\). The ex-ante partition is 4,240
+agents (30.01%) priced out, 1,566 (11.08%) viable but initially inactive,
+and 8,322 (58.90%) initially eligible. Because degree is integer-valued,
+these correspond to degrees \(k\leq27\), \(28\leq k\leq56\), and
+\(k\geq57\), respectively. These are deterministic shares implied by
+the observed network degree sequence and baseline payoffs; they are not
+the dynamic share who eventually stop checking.
+
 ## 4. What is measured
 
 The analytical module reports:
