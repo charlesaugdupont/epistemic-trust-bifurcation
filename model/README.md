@@ -34,7 +34,7 @@ git history (commit `96220d5`). `engine.run()` still reproduces v1 with its v1 s
 | `run_v3.py` | Runs them, restartable (chunks in `../data/v3/<experiment>/`); `status`, `collect`, `--tiny` test. |
 | `run_on_mac_v3.sh` | Runs all experiments on a Mac (own environment in `~/.venvs/dfp`, keeps the Mac awake). |
 
-**Figures** (`make_figures_v3.py` renders all of them, PNG + PDF, from `../data/v3` into `../figures/paper_v3`)
+**Figures** (`make_figures_v3.py` renders the numbered paper figures, PNG + PDF, from `../data/v3` into `../figures/paper_v3`; the ex-ante sensitivity figure is a standalone diagnostic)
 
 | File | Figure |
 |---|---|
