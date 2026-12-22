@@ -255,6 +255,10 @@ degree sequence, not an outcome of the agent-based simulation. It isolates
 the incentive-based composition of the population before stochastic learning,
 sharing, or stopping can affect who checks.
 
+**Interpretation.** Flat stakes (`gamma_gain = gamma_loss = 0`) put all agents above the initial-trust threshold: the checker is worth trying for everyone at the outset, though some may still stop after adverse outcomes. Increasing audience dependence creates an economic exclusion margin. At the upper-right grid corner (1.5, 1.5), 41.1% are priced out and 49.8% remain initially eligible. The viable-but-initially-inactive group is largest at intermediate scaling (13.9% at 0.5, 0.5). Under the baseline payoff ratio (g=1, \\ell=2), changing the gain exponent alone to 1 prices out 25.0%, compared with 17.9% when only the loss exponent is 1; the gain-side term has twice the coefficient in the threshold expression.
+
+**Candidate figure caption.** *Ex-ante composition of the Twitter news-sharing network by audience-incentive scaling.* Each panel shows the population share classified as (A) economically priced out, (B) viable but initially inactive, and (C) initially eligible, as the exponent governing the gain from sharing a genuine item (`gamma_gain`) and the exponent governing the loss from sharing a fake item (`gamma_loss`) vary. Classification evaluates the analytical checking threshold on the observed 14,128-node degree sequence; no cascades or stochastic learning are simulated. White outlines mark the published linear/linear baseline. Values are percentages.
+
 ## 4. What is measured
 
 The analytical module reports:
