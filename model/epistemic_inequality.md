@@ -70,6 +70,76 @@ Thus the analytical threshold is directly comparable to the engine's
 per-agent threshold. The new experiment varies \((\gamma_g,\gamma_\ell)\)
 jointly, rather than varying one exponent at a time.
 
+## 2. A threshold proposition and a finite-sample learning trap
+
+**Proposition 1 (existence of a profitable checking region).** Suppose the
+gain and loss stakes \(A_i=g s_i^g\) and \(B_i=\ell s_i^\ell\) are positive.
+For any checking cost \(c\geq0\), there is a non-empty open interval of item
+beliefs \(p\in(0,1)\) for which checking strictly dominates both sharing and
+discarding if and only if
+
+\[
+\hat J_i>\theta_i
+=c\left(\frac{1}{A_i}+\frac{1}{B_i}\right).
+\]
+
+**Proof.** Write the payoff differences as
+
+\[
+\Delta_S(p)=U_i^C(p)-U_i^S(p)
+=-c-p\hat f_i A_i+(1-p)\hat t_iB_i,
+\]
+
+\[
+\Delta_D(p)=U_i^C(p)-U_i^D(p)
+=-c+p(1-\hat f_i)A_i-(1-p)(1-\hat t_i)B_i.
+\]
+
+The first is weakly decreasing in \(p\), the second weakly increasing. Their
+minimum is therefore maximized at their intersection, which is the
+share/discard indifference point \(p_i^*=B_i/(A_i+B_i)\). At that point,
+
+\[
+\Delta_S(p_i^*)=\Delta_D(p_i^*)
+=\frac{A_iB_i}{A_i+B_i}(\hat t_i-\hat f_i)-c.
+\]
+
+This common value is positive exactly when \(\hat J_i>
+c(1/A_i+1/B_i)\). Since \(p_i^*\in(0,1)\) and both differences are
+continuous, strict positivity at the intersection is equivalent to a
+non-empty open interval around it. \(\square\)
+
+**Proposition 2 (positive probability of an absorbing learning trap).**
+Consider the one-agent first-passage process in the file trapmodel.py.
+Suppose the fraction \(q\) of fake items among checked items is stationary
+and lies in \((0,1)\); the checker has \(0<t<1\) and \(0<f<1\); the Beta
+priors have positive parameters; and an agent initially checks with
+\(\hat J_0>\theta\), where \(\theta>-1\). If the agent stops permanently at
+the first check count \(\tau\) for which \(\hat J_\tau\leq\theta\), then:
+
+1. without stopping, the posterior means of TPR and FPR converge almost
+   surely to \(t\) and \(f\), respectively, and \(\hat J_n\to t-f\);
+2. with stopping, \(P(\tau<\infty)>0\), even when the true quality
+   \(t-f\) exceeds \(\theta\).
+
+**Argument.** Under continued sampling, both item classes occur infinitely
+often almost surely, and the Beta posterior means are consistent. For the
+second statement, consider a finite sequence containing repeated false
+negatives on fake items and false positives on genuine items. As the number
+of such pairs grows, the posterior mean TPR approaches zero and the posterior
+mean FPR approaches one, so posterior informativeness approaches \(-1\).
+Because \(\theta>-1\), a finite number of pairs is sufficient to cross the
+barrier. Each pair has positive probability
+\(q(1-t)(1-q)f\), so the finite sequence has positive probability. After the
+crossing, the stopping rule prevents the subsequent observations that would
+otherwise restore the posterior toward the true quality. \(\square\)
+
+The second proposition is a statement about the stylized one-agent process,
+not a claim that every person will stop or that the calibrated real-world
+sampling process is stationary. In the network model, the share of fake items
+among checked observations is endogenous; trapmodel.py uses a fixed \(q\)
+as a tractable approximation and is compared with network simulation.
+
 ## 2. Ex-ante population groups
 
 Let \(J\) be the checker's true informativeness and \(J_{i0}\) the initial
